@@ -21,30 +21,31 @@ const UZMAN = 3;          // karakterin iyi olduğu işte bonus
 
 const CHARS = {
   aldaci: { ad: 'Aldacı', rol: 'SOLO', uzman: 'dovus', hp: 50, eb: 100, glyph: 'A',
-    desc: 'Krom kollu, sabırsız, iki kere düşünmez. Kapı mı kilitli? Kapı artık yok.' },
+    desc: 'Koruma. Yalnız kurt; insanlardan pek hoşlanmaz, az konuşur. Adını Erlik\'in ölüm habercisinden alır. Siyah zırh, koyu gözlük, krom sol kol.' },
   mehmet: { ad: 'Mehmet', rol: 'ROCKERBOY', uzman: 'konusma', hp: 40, eb: 150, glyph: 'M',
-    desc: 'Yarı şehir onun şarkılarını bilir, öbür yarısı ona borçludur. Ağzı silahtan hızlı.' },
+    desc: 'Ateşböcekleri\'nin solisti. Kısık sesi ve karizmasıyla kalabalığı avucunda tutar. Cebinde hep coşturucu inhaler\'ı.' },
   akbaba: { ad: 'Akbaba', rol: 'TECH', uzman: 'teknik', hp: 40, eb: 100, glyph: 'K',
-    desc: 'Kilit, kamera, dron, ne varsa söker. Ölü makinelerden yaşayan bir leş kuşu.' },
+    desc: 'Tozlu zeytin yeşili atkısı ve metal sol koluyla nomad sanılır ama asıl işi elektronik: kilit, kamera, dron.' },
 };
 
 const SCENES = [
-  { yer: 'KIRIK NEON BAR · LİMAN MAHALLESİ · 23:40', baslik: 'Fil\'in Teklifi',
+  { yer: 'MELDA\'NIN BARI · KONSERDEN SONRA · 23:40', baslik: 'Fixer Fil',
     metin: [
-      'Barın en dip köşesinde <b>Fixer Fil</b> oturuyor: iki metrelik gövde, gri deri ceket, yüzünün ortasında hortum gibi kıvrılan krom bir koku sensörü. Önünde soğumuş bir çay.',
-      '<span class="quote">"İş basit, choom. Yarın sabah Yedikule Krematoryumu\'nda bir cenaze var. Ölen: <em>Kaan Demirel</em>, Halcyon Biyotek\'in baş mühendisi. Kafasındaki çip hâlâ çalışıyor. Cesedi bana getir: <b>2000 eb</b>. Soru yok."</span>',
-      'Avans yok, plan yok. Fil\'in fedaisi Tosun, arkanda kollarını kavuşturmuş bekliyor.',
+      'Konser bitti, bar paramparça. Dev ekran hâlâ parazitli, yerde cam kırıkları ve bir baygın hayran. Melda kırılan her bardağı tek tek sayıyor.',
+      'Kapı açılıyor ve <b>Fixer Fil</b> içeri giriyor: uzun boylu, iri yapılı, kocaman gözlüklü, kıvırcık gri saçlı, bıyıklı. Eski bir resmi takımın üstünde uzun kahverengi palto. Yürüyüşünden emekli asker olduğu belli. Bir sandalye çekip oturuyor.',
+      '<span class="quote">"Bir cenaze işi var. <em>Hanako Takata</em>\'nın cesedi yarın sabah Yedikule Krematoryumu\'nda yakılacak. Yakılmadan bana getireceksin: <b>2000 eb</b>. Neden diye sorma."</span>',
+      'Avans yok, plan yok. Fil gözlüklerinin üstünden seni süzüyor.',
     ],
     secenek: [
-      { tur: 'dovus', dc: 8, txt: 'Tosun\'a bilek güreşi teklif et. Kazanırsan Fil avans verecek.',
-        ok: { metin: 'Tosun\'un krom kolu çatırdıyor, masaya yapışıyor. Bar alkışlıyor. Fil gülerek bir çip uzatıyor: "Avans. Hak ettin."', eb: 300 },
-        no: { metin: 'Bileğin ters yöne döndü. Tosun sırıtıyor, Fil kafasını sallıyor: "Avans yok. İşi yaparsan konuşuruz."', hp: -6 } },
-      { tur: 'konusma', dc: 7, txt: 'Fil\'le pazarlık et: hem avans hem de güvenlik planını iste.',
-        ok: { metin: '"İyi konuşuyorsun be." Fil 200 eb ve krematoryumun nöbet çizelgesini gönderiyor.', eb: 200, intel: true },
-        no: { metin: 'Fil esniyor. "Pazarlık bitti. İçkiler de senden." Hesap kabarık.', eb: -50 } },
-      { tur: 'teknik', dc: 7, txt: 'Fil masadaki datapad\'e bakmazken kablosuz sız, dosyayı oku.',
-        ok: { metin: 'İçeride Kaan\'ın dosyası var: krematoryumun planı ve kamera yerleşimi. Fil hiçbir şey fark etmedi.', intel: true },
-        no: { metin: 'Fil\'in ICE\'ı seni sinir uçlarından çarptı. Burnundan kan geliyor. Fil gülüyor: "Merak iyi değil, choom."', hp: -5 } },
+      { tur: 'dovus', dc: 8, txt: 'Fil\'e masada bilek güreşi teklif et. Kazanırsan avans.',
+        ok: { metin: 'Yaşlı askerin kolu taş gibi ama sonunda masaya iniyor. Fil ilk kez gülümsüyor: "Fena değil. Avans." Bir kredi çipi kayıyor önüne.', eb: 300 },
+        no: { metin: 'Fil bileğini bir hamlede masaya yapıştırdı, bileğin çıktı. "Avans yok, evlat. İşi yaparsan konuşuruz."', hp: -6 } },
+      { tur: 'konusma', dc: 7, txt: 'Fil\'le pazarlık et: hem avans hem de krematoryumun güvenlik planını iste.',
+        ok: { metin: '"Ağzın laf yapıyor." Fil 200 eb ve krematoryumun nöbet çizelgesini gönderiyor.', eb: 200, intel: true },
+        no: { metin: 'Fil esniyor. "Pazarlık bitti." Kalkarken Melda kırılan bardakların hesabını senin önüne bırakıyor.', eb: -50 } },
+      { tur: 'teknik', dc: 7, txt: 'Fil paltosunu asarken cebindeki datapad\'e kablosuz sız.',
+        ok: { metin: 'İçeride cenazenin dosyası var: krematoryumun planı ve kamera yerleşimi. Fil hiçbir şey fark etmedi.', intel: true },
+        no: { metin: 'Datapad\'in ICE\'ı seni sinir uçlarından çarptı, burnun kanıyor. Fil başını bile çevirmiyor: "Merak iyi değil, evlat."', hp: -5 } },
     ] },
 
   { yer: 'OTOYOL 9 ALTGEÇİDİ · 03:15', baslik: 'Kemik Kuzgunları',
@@ -66,15 +67,15 @@ const SCENES = [
 
   { yer: 'YEDİKULE KREMATORYUMU · ANA KAPI · 09:50', baslik: 'Siyah Takımlılar',
     metin: [
-      'Kapıda <b>Halcyon Biyotek</b> güvenliği var: siyah takım, göz implantları, kulakta telsiz. Misafir listesi, retina tarayıcı ve her köşede bir kamera.',
+      'Kapıda <b>Takata ailesinin</b> güvenliği var: siyah takım, göz implantları, kulakta telsiz. Misafir listesi, retina tarayıcı ve her köşede bir kamera.',
       'Yas tutanlar yağmurda şemsiyelerle sıraya girmiş. Çan çalıyor.',
     ],
     secenek: [
       { tur: 'dovus', dc: 8, txt: 'Arka duvardaki iki nöbetçiyi sessizce indir.',
         ok: { metin: 'İki boğuk ses, iki baygın beden. Birinin cebinden personel kartı çıkıyor. İçeridesin.', intel: true },
         no: { metin: 'İkincisi bıçağını çekti. Onu da susturdun ama böğrün yanıyor.', hp: -10 } },
-      { tur: 'konusma', dc: 7, txt: 'Kaan\'ın uzak kuzeni rolüne gir, ağlayarak içeri gir.',
-        ok: { metin: 'Kaan\'ın annesi sana sarılıyor: "Seni hiç görmemiştim evladım." Kimse ikinci kez bakmıyor.', intel: true },
+      { tur: 'konusma', dc: 7, txt: 'Hanako\'nun uzak akrabası rolüne gir, ağlayarak içeri gir.',
+        ok: { metin: 'Hanako\'nun annesi sana sarılıyor: "Seni hiç görmemiştim evladım." Kimse ikinci kez bakmıyor.', intel: true },
         no: { metin: 'Güvenlik şefi gözlerini kısıyor. Ancak 150 eb\'lik bir "taziye zarfı" fikrini değiştiriyor.', eb: -150 } },
       { tur: 'teknik', dc: 7, txt: 'Kamera ağına sız, koridorlara döngü kaydı yükle.',
         ok: { metin: 'Kameralar artık dünkü boş koridoru gösteriyor. Üstüne misafir listesini de kopyaladın. Biri bunu satın alır.', eb: 150 },
@@ -83,14 +84,14 @@ const SCENES = [
 
   { yer: 'TÖREN SALONU · 10:20', baslik: 'Son Veda',
     metin: [
-      'Salonda kırk kişi var. Ortada krom kaplamalı tabut duruyor. Kürsüde Halcyon yöneticisi <b>Selin Arat</b> anlamsız bir konuşma yapıyor: "Kaan şirketimizin kalbiydi…"',
-      'Tabutun yanında iki Halcyon gorili var. Kalabalık dağılmadan tabuta yaklaşamazsın.',
+      'Salonda kırk kişi var. Ortada krom kaplamalı tabut duruyor. Kürsüde Takata şirket sözcüsü <b>Selin Arat</b> anlamsız bir konuşma yapıyor: "Hanako ailemizin kalbiydi…"',
+      'Tabutun yanında iki Takata gorili var. Kalabalık dağılmadan tabuta yaklaşamazsın.',
     ],
     secenek: [
       { tur: 'dovus', dc: 8, txt: 'Gorillerden birine kafa at, salonda kavga çıkar.',
         ok: { metin: 'Sandalyeler uçuyor, yas tutanlar çığlık atarak kaçışıyor. Salon on saniyede boşaldı.', hp: -4 },
         no: { metin: 'İki goril seni duvara yapıştırdı. Kalabalık bunu yine de kavga sanıp kaçtı, ama sen de epey hırpalandın.', hp: -14 } },
-      { tur: 'konusma', dc: 8, txt: 'Kürsüye çık, Kaan için herkesi dışarıda mum yakmaya çağır.',
+      { tur: 'konusma', dc: 8, txt: 'Kürsüye çık, Hanako için herkesi dışarıda mum yakmaya çağır.',
         ok: { metin: 'Sesin titriyor, salon ağlıyor. Herkes mum yakmak için dışarı çıktı. Selin Arat bile mendilini çıkardı.', intel: true },
         no: { metin: '"Sen kimsin?" Güvenlik seni dışarı attı. Yan kapıdan geri girerken dikenli tel kolunu kesti.', hp: -5 } },
       { tur: 'teknik', dc: 7, txt: 'Yangın alarmını ve sprinkler\'ları tetikle.',
@@ -100,24 +101,24 @@ const SCENES = [
 
   { yer: 'TABUTUN BAŞINDA · 10:31', baslik: 'Kriyo Kilit',
     metin: [
-      'Tabut <b>Halcyon biyometrik kilidiyle</b> mühürlenmiş. İçi kriyo jelle dolu, Kaan\'ın çipi donmuş halde korunuyor.',
+      'Tabut <b>Takata biyometrik kilidiyle</b> mühürlenmiş. İçi kriyo jelle dolu, Hanako\'nun implantları donmuş halde korunuyor.',
       'Köşede yaşlı cenaze görevlisi <b>Rıza Usta</b> elinde paspasla seni izliyor. Güvenlik dönmeden önce doksan saniyen var.',
     ],
     secenek: [
       { tur: 'dovus', dc: 7, txt: 'Levyeyi kapağın altına sok, zorla aç.',
-        ok: { metin: 'Metal çığlık atıyor, kapak açılıyor. Kaan\'ın yüzü buz gibi sakin.', },
+        ok: { metin: 'Metal çığlık atıyor, kapak açılıyor. Hanako\'nun yüzü buz gibi sakin.', },
         no: { metin: 'Kapak açıldı ama kriyo jel yüzüne fışkırdı. Donma yanığı.', hp: -10 } },
       { tur: 'konusma', dc: 7, txt: 'Rıza Usta\'yla konuş. O da bu şirketten hoşlanmıyor gibi.',
-        ok: { metin: '"Kaan iyi çocuktu. Bu kilitler onu ölünce bile hapsediyor." Rıza servis anahtarını veriyor, otoparktaki arka çıkışı da tarif ediyor.', intel: true },
+        ok: { metin: '"Hanako iyi kadındı. Bu kilitler onu ölünce bile hapsediyor." Rıza servis anahtarını veriyor, otoparktaki arka çıkışı da tarif ediyor.', intel: true },
         no: { metin: 'Rıza bağırmaya başladı. Onu susturmak için cüzdanını boşalttın.', eb: -200 } },
       { tur: 'teknik', dc: 8, txt: 'Biyometrik kilidi baypas et.',
-        ok: { metin: 'Kilit tık diye açılıyor. İçinden bir de Halcyon şifreleme anahtarı söktün. Karaborsada iyi para eder.', eb: 200 },
+        ok: { metin: 'Kilit tık diye açılıyor. İçinden bir de Takata şifreleme anahtarı söktün. Karaborsada iyi para eder.', eb: 200 },
         no: { metin: 'Kilidin savunma akımı kolundan yukarı vurdu. Kilit açıldı ama dişlerin hâlâ titriyor.', hp: -9 } },
     ] },
 
-  { yer: 'KREMATORYUM OTOPARKI · 10:36', baslik: 'Halcyon Geliyor',
+  { yer: 'KREMATORYUM OTOPARKI · 10:36', baslik: 'Takatalar Geliyor',
     metin: [
-      'Kaan ceset torbasında, sırtında. Arabana on adım var. Tam o anda tepede bir <b>Halcyon AV</b>\'sinin motorları uğulduyor. Kapıdan dört kişilik taktik tim çıkıyor.',
+      'Hanako ceset torbasında, sırtında. Arabana on adım var. Tam o anda tepede bir <b>Takata AV</b>\'sinin motorları uğulduyor. Kapıdan dört kişilik taktik tim çıkıyor.',
       '<span class="quote">"Cesedi bırak. Bu son uyarı."</span>',
     ],
     secenek: [
@@ -129,25 +130,25 @@ const SCENES = [
         no: { metin: '"Kimlik kodu?" Yok. Kaçarken arabanın arka camı ve tamponu kurşunlandı.', hp: -8, eb: -100 } },
       { tur: 'teknik', dc: 9, txt: 'AV\'nin navigasyonuna sız, timin tam önüne indir.',
         ok: { metin: 'AV timin önüne gömüldü, toz bulutu her şeyi yuttu. Kara kutusundan bir şeyler de söktün.', eb: 150 },
-        no: { metin: 'Karşı saldırı! Halcyon\'un netrunner\'ı beynine iz sürme yolladı. Migren ve burun kanaması. Gaza basıp kaçtın.', hp: -10 } },
+        no: { metin: 'Karşı saldırı! Takataların netrunner\'ı beynine iz sürme yolladı. Migren ve burun kanaması. Gaza basıp kaçtın.', hp: -10 } },
     ] },
 
   { yer: 'LİMAN · KONTEYNER 17 · 12:00', baslik: 'Teslimat',
     metin: [
-      'Konteynerin içinde soğutucu bir masa. Fil bekliyor, ama yanında yüzü maskeli biri daha var. Tosun ve iki adamı silahlarını gevşekçe tutuyor.',
+      'Konteynerin içinde soğutucu bir masa. Fil bekliyor, ama yanında yüzü maskeli biri daha var. Fil\'in iki adamı silahlarını gevşekçe tutuyor.',
       '<span class="quote">"Değişiklik var, choom. Alıcı ceset biraz hırpalanmış diyor. 1000 eb. Al ya da bırak."</span>',
-      'Kaan\'ın kafasındaki çip, torbanın içinden mavi mavi yanıp sönüyor.',
+      'Hanako\'nun kafasındaki implant, torbanın içinden mavi mavi yanıp sönüyor.',
     ],
     secenek: [
       { tur: 'dovus', dc: 8, txt: 'Silahını Fil\'in kafasına daya. Tam para, şimdi.',
-        ok: { metin: 'Tosun kıpırdayamadan namlu Fil\'in alnında. "Tamam, tamam! 2000, artı yaşattığın stres için 300." Fil terliyor.', eb: 2300 },
-        no: { metin: 'Tosun senden hızlıydı. Dipçik suratına indi. Yerdeyken 1000 eb\'lik çipi üstüne attılar.', hp: -12, eb: 1000 } },
-      { tur: 'konusma', dc: 8, txt: 'Halcyon\'un da cesedi istediğini söyle, fiyatı yükselt.',
-        ok: { metin: 'Maskeli alıcı öne çıkıyor: "Halcyon mu? O zaman 2500, şimdi." Fil\'in yüzü düşüyor, senin cüzdanın şişiyor.', eb: 2500 },
-        no: { metin: 'Fil gülüyor: "Blöf yapma choom, Halcyon seni vururdu." 1000 eb, kapı orada.', eb: 1000 } },
-      { tur: 'teknik', dc: 8, txt: 'Teslim etmeden çipi gizlice kopyala, kopyayı ayrıca sat.',
+        ok: { metin: 'Adamları kıpırdayamadan namlu Fil\'in alnında. "Tamam, tamam! 2000, artı yaşattığın stres için 300." Fil terliyor.', eb: 2300 },
+        no: { metin: 'Fil yaşına rağmen senden hızlıydı. Dipçik suratına indi. Yerdeyken 1000 eb\'lik çipi üstüne attılar.', hp: -12, eb: 1000 } },
+      { tur: 'konusma', dc: 8, txt: 'Takataların da cesedi geri istediğini söyle, fiyatı yükselt.',
+        ok: { metin: 'Maskeli alıcı öne çıkıyor: "Takatalar mı? O zaman 2500, şimdi." Fil\'in yüzü düşüyor, senin cüzdanın şişiyor.', eb: 2500 },
+        no: { metin: 'Fil gülüyor: "Blöf yapma choom, Takatalar seni vururdu." 1000 eb, kapı orada.', eb: 1000 } },
+      { tur: 'teknik', dc: 8, txt: 'Teslim etmeden implanttaki veriyi gizlice kopyala, kopyayı ayrıca sat.',
         ok: { metin: 'Fil tam parayı ödüyor, çünkü bilmiyor. Cebindeki kopya şimdiden 800 eb\'lik teklif aldı.', eb: 2800 },
-        no: { metin: 'Kopyalama sırasında çip kıvılcım çıkardı. Fil fark etti. "Hırsızlık mı? 1000 eb ve defol."', hp: -5, eb: 1000 } },
+        no: { metin: 'Kopyalama sırasında implant kıvılcım çıkardı. Fil fark etti. "Hırsızlık mı? 1000 eb ve defol."', hp: -5, eb: 1000 } },
     ] },
 ];
 
@@ -159,7 +160,7 @@ const ENDINGS = [
   { min: 2000, cls: 'end-good', ad: 'TEMİZ İŞ',
     metin: 'Ceset teslim edildi, para hesapta, kimse peşinde değil. Fil adını kendi listesinin en üstüne yazdı. Akşam Kırık Neon\'da içkiler senden ve bu sefer cebin kaldırıyor.' },
   { min: 3000, cls: 'end-legend', ad: 'CONSTANT CITY EFSANESİ',
-    metin: 'Halcyon\'u soydun, Kuzgunları geçtin, Fil\'i bile alt ettin. Ertesi gün sokak ekranlarında yalnızca bir söylenti dolaşıyor: <em>"Cenazeden ölü çalan hayalet."</em> Barlarda senin adına kadeh kaldırıyorlar.' },
+    metin: 'Takataları soydun, Kuzgunları geçtin, Fil\'i bile alt ettin. Ertesi gün sokak ekranlarında yalnızca bir söylenti dolaşıyor: <em>"Cenazeden ölü çalan hayalet."</em> Barlarda senin adına kadeh kaldırıyorlar.' },
 ];
 const FLATLINE = { cls: 'end-bad', ad: 'FLATLINE',
   metin: 'Görüşün beyaz parazitle doldu. Son duyduğun şey, bir başkasının cesedi için öldüğünü fark eden kendi kahkahan. Yarın sabah Yedikule\'de bir cenaze daha var. Bu sefer tabuttaki sensin.' };
