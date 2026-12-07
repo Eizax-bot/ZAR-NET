@@ -180,3 +180,4 @@ output{font-size:38px;font-weight:800;text-align:center;color:var(--txt);font-va
 .dice .sep{flex-basis:auto;width:2px;height:30px;align-self:center;background:var(--line);margin:0 4px}
 .dice{max-height:none;overflow:visible;max-width:100%}
 .result{min-height:0}
+.clear.armed{background:var(--red);color:var(--bg)}

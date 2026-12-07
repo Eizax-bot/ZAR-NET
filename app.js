@@ -11,10 +11,11 @@ const vibrate = p => { try { navigator.vibrate && navigator.vibrate(p); } catch 
 const SIDES = [4, 6, 8, 10, 12, 20, 100];
 const MAX_PER = 30, MAX_TOTAL = 60;
 const LS = 'zar-net-state';
-const saved = JSON.parse(localStorage.getItem(LS) || '{}');
+let saved = {};
+try { saved = JSON.parse(localStorage.getItem(LS) || '{}'); } catch (e) {}
 const state = { pool: saved.pool || (saved.sides ? { [saved.sides]: saved.count || 1 } : { 20: 1 }),
   mod: saved.mod || 0, history: saved.history || [] };
-const save = () => localStorage.setItem(LS, JSON.stringify(state));
+const save = () => { try { localStorage.setItem(LS, JSON.stringify(state)); } catch (e) {} };
 const MOD_LIM = [-50, 99];
 
 const fmtMod = m => (m > 0 ? ' + ' + m : m < 0 ? ' − ' + Math.abs(m) : '');
@@ -137,8 +138,18 @@ function renderHistory() {
       <span class="h-detail">${detail}</span>${tag}</li>`;
   }).join('');
 }
+// İki dokunuşla onay (tarayıcı confirm() yerine)
+let clearArmed = null;
 $('clear-hist').addEventListener('click', () => {
-  if (!state.history.length || !confirm('Geçmiş silinsin mi?')) return;
+  const b = $('clear-hist');
+  if (!state.history.length) return;
+  if (!clearArmed) {
+    b.textContent = 'EMİN MİSİN?'; b.classList.add('armed'); vibrate(20);
+    clearArmed = setTimeout(() => { b.textContent = 'TEMİZLE'; b.classList.remove('armed'); clearArmed = null; }, 2500);
+    return;
+  }
+  clearTimeout(clearArmed); clearArmed = null;
+  b.textContent = 'TEMİZLE'; b.classList.remove('armed');
   state.history = []; save(); renderHistory();
 });
 
