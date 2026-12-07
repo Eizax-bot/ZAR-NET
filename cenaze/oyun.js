@@ -16,16 +16,23 @@ const KIND = {
   konusma: { ad: 'KONUŞMA', ikon: '☊' },
   teknik:  { ad: 'TEKNİK',  ikon: '⌁' },
 };
+const YETENEK_HAK = 2;   // oyun başına özel yetenek hakkı
 const INTEL = 2;          // BİLGİ bonusu, bir sonraki atışa
 const UZMAN = 3;          // karakterin iyi olduğu işte bonus
 
 const CHARS = {
   aldaci: { ad: 'Aldacı', rol: 'SOLO', uzman: 'dovus', hp: 50, eb: 100, glyph: 'A',
+    yetenek: { ad: 'IŞIKLAR GİTTİ', kisa: 'Zara +5, başarısız olsan da hasar yok.',
+      uzun: 'İkitelli\'deki bodrumdaki gibi: elektriği kes, sis ve flaş at, karanlıktan namlu ışıklarına ateş et. Bu atışa <b>+5</b>; başarısız olsan bile <b>can kaybetmezsin</b>.' },
     desc: 'Koruma. Yalnız kurt; insanlardan pek hoşlanmaz, az konuşur. Adını Erlik\'in ölüm habercisinden alır. Siyah zırh, koyu gözlük, krom sol kol.' },
   mehmet: { ad: 'Mehmet', rol: 'ROCKERBOY', uzman: 'konusma', hp: 40, eb: 150, glyph: 'M',
+    yetenek: { ad: 'KONSEEEER!', kisa: 'Coşturucu çek: iki zar at, iyisini al. Bedeli 3 can.',
+      uzun: 'İnhaler\'dan derin bir nefes, sonra bağır: "KONSEEEER!" Bu atışta <b>iki zar atılır, iyisi sayılır</b>. Coşturucunun bedeli <b>3 can</b>.', bedel: 3 },
     desc: 'Ateşböcekleri\'nin solisti. Kısık sesi ve karizmasıyla kalabalığı avucunda tutar. Cebinde hep coşturucu inhaler\'ı.' },
   akbaba: { ad: 'Akbaba', rol: 'TECH', uzman: 'teknik', hp: 40, eb: 100, glyph: 'K',
-    desc: 'Tozlu zeytin yeşili atkısı ve metal sol koluyla nomad sanılır ama asıl işi elektronik: kilit, kamera, dron.' },
+    yetenek: { ad: 'NİŞAN', kisa: 'Zarı seçmeden önce gör, ona göre seç.',
+      uzun: 'Harabe duvarın arkasına sin, metal kolla tüfeği sabitle, bekle. <b>Zar önceden atılır ve görünür</b>; sonra hangi seçeneği kullanacağına karar verirsin.' },
+    desc: 'Tozlu zeytin yeşili atkısı ve metal sol koluyla nomad sanılır ama asıl işi elektronik: kilit, kamera, dron. Hiç konuşmaz, her şeyi işaret diliyle anlatır.' },
 };
 
 const SCENES = [
@@ -84,7 +91,7 @@ const SCENES = [
 
   { yer: 'TÖREN SALONU · 10:20', baslik: 'Son Veda',
     metin: [
-      'Salonda kırk kişi var. Ortada krom kaplamalı tabut duruyor. Kürsüde Takata şirket sözcüsü <b>Selin Arat</b> anlamsız bir konuşma yapıyor: "Hanako ailemizin kalbiydi…"',
+      'Salonda kırk kişi var. Ortada krom kaplamalı tabut duruyor. Kürsüde Takata sözcüsü <b>Yiğit Emre Ede</b> anlamsız bir konuşma yapıyor: "Hanako ailemizin kalbiydi…"',
       'Tabutun yanında iki Takata gorili var. Kalabalık dağılmadan tabuta yaklaşamazsın.',
     ],
     secenek: [
@@ -92,7 +99,7 @@ const SCENES = [
         ok: { metin: 'Sandalyeler uçuyor, yas tutanlar çığlık atarak kaçışıyor. Salon on saniyede boşaldı.', hp: -4 },
         no: { metin: 'İki goril seni duvara yapıştırdı. Kalabalık bunu yine de kavga sanıp kaçtı, ama sen de epey hırpalandın.', hp: -14 } },
       { tur: 'konusma', dc: 8, txt: 'Kürsüye çık, Hanako için herkesi dışarıda mum yakmaya çağır.',
-        ok: { metin: 'Sesin titriyor, salon ağlıyor. Herkes mum yakmak için dışarı çıktı. Selin Arat bile mendilini çıkardı.', intel: true },
+        ok: { metin: 'Sesin titriyor, salon ağlıyor. Herkes mum yakmak için dışarı çıktı. Yiğit Emre Ede bile mendilini çıkardı.', intel: true },
         no: { metin: '"Sen kimsin?" Güvenlik seni dışarı attı. Yan kapıdan geri girerken dikenli tel kolunu kesti.', hp: -5 } },
       { tur: 'teknik', dc: 7, txt: 'Yangın alarmını ve sprinkler\'ları tetikle.',
         ok: { metin: 'Alarm çaldı, sular fışkırdı. Herkes dışarı koştu. Tabut yapayalnız.', },
@@ -102,15 +109,15 @@ const SCENES = [
   { yer: 'TABUTUN BAŞINDA · 10:31', baslik: 'Kriyo Kilit',
     metin: [
       'Tabut <b>Takata biyometrik kilidiyle</b> mühürlenmiş. İçi kriyo jelle dolu, Hanako\'nun implantları donmuş halde korunuyor.',
-      'Köşede yaşlı cenaze görevlisi <b>Rıza Usta</b> elinde paspasla seni izliyor. Güvenlik dönmeden önce doksan saniyen var.',
+      'Köşede cenaze görevlisi <b>Yenge Bruh</b> elinde paspasla seni izliyor. Güvenlik dönmeden önce doksan saniyen var.',
     ],
     secenek: [
       { tur: 'dovus', dc: 7, txt: 'Levyeyi kapağın altına sok, zorla aç.',
         ok: { metin: 'Metal çığlık atıyor, kapak açılıyor. Hanako\'nun yüzü buz gibi sakin.', },
         no: { metin: 'Kapak açıldı ama kriyo jel yüzüne fışkırdı. Donma yanığı.', hp: -10 } },
-      { tur: 'konusma', dc: 7, txt: 'Rıza Usta\'yla konuş. O da bu şirketten hoşlanmıyor gibi.',
-        ok: { metin: '"Hanako iyi kadındı. Bu kilitler onu ölünce bile hapsediyor." Rıza servis anahtarını veriyor, otoparktaki arka çıkışı da tarif ediyor.', intel: true },
-        no: { metin: 'Rıza bağırmaya başladı. Onu susturmak için cüzdanını boşalttın.', eb: -200 } },
+      { tur: 'konusma', dc: 7, txt: 'Yenge Bruh\'la konuş. O da bu şirketten hoşlanmıyor gibi.',
+        ok: { metin: '"Hanako iyi kadındı. Bu kilitler onu ölünce bile hapsediyor." Yenge Bruh servis anahtarını veriyor, otoparktaki arka çıkışı da tarif ediyor.', intel: true },
+        no: { metin: 'Yenge Bruh bağırmaya başladı. Onu susturmak için cüzdanını boşalttın.', eb: -200 } },
       { tur: 'teknik', dc: 8, txt: 'Biyometrik kilidi baypas et.',
         ok: { metin: 'Kilit tık diye açılıyor. İçinden bir de Takata şifreleme anahtarı söktün. Karaborsada iyi para eder.', eb: 200 },
         no: { metin: 'Kilidin savunma akımı kolundan yukarı vurdu. Kilit açıldı ama dişlerin hâlâ titriyor.', hp: -9 } },
@@ -118,7 +125,7 @@ const SCENES = [
 
   { yer: 'KREMATORYUM OTOPARKI · 10:36', baslik: 'Takatalar Geliyor',
     metin: [
-      'Hanako ceset torbasında, sırtında. Arabana on adım var. Tam o anda tepede bir <b>Takata AV</b>\'sinin motorları uğulduyor. Kapıdan dört kişilik taktik tim çıkıyor.',
+      'Hanako ceset torbasında, sırtında. Batu\'nun arabasına on adım var. Tam o anda tepede bir <b>Takata AV</b>\'sinin motorları uğulduyor. Kapıdan dört kişilik taktik tim çıkıyor.',
       '<span class="quote">"Cesedi bırak. Bu son uyarı."</span>',
     ],
     secenek: [
@@ -173,7 +180,7 @@ const load = () => { try { return JSON.parse(localStorage.getItem(LS) || 'null')
 
 function newGame(key) {
   const c = CHARS[key];
-  S = { char: key, hp: c.hp, maxHp: c.hp, eb: c.eb, startEb: c.eb, scene: 0, intel: false,
+  S = { char: key, hp: c.hp, maxHp: c.hp, eb: c.eb, startEb: c.eb, scene: 0, intel: false, hak: YETENEK_HAK, armed: false, pre: 0,
         phase: 'scene', pending: null, log: [] };
   save();
 }
@@ -224,7 +231,7 @@ function titleScreen() {
       ${old && old.phase !== 'end' ? `<button class="btn" id="cont">DEVAM ET</button>` : ''}
       <button class="btn ${old && old.phase !== 'end' ? 'ghost' : ''}" id="start">YENİ OYUN</button>
     </div>`);
-  if ($('cont')) $('cont').onclick = () => { S = old; route(); };
+  if ($('cont')) $('cont').onclick = () => { S = old; if (S.hak === undefined) { S.hak = YETENEK_HAK; S.armed = false; S.pre = 0; } route(); };
   $('start').onclick = charScreen;
 }
 
@@ -236,6 +243,7 @@ function charScreen() {
       <span class="name">${c.ad}</span>
       <span class="role">${c.rol} · ${KIND[c.uzman].ad} +${UZMAN}</span>
       <span class="desc">${c.desc}</span>
+      <span class="abil-mini">★ ${c.yetenek.ad}: ${c.yetenek.kisa} <i>(${YETENEK_HAK} hak)</i></span>
       <span class="stats">
         ${Object.keys(KIND).map(t => `<span class="pill ${t === c.uzman ? 'hi' : ''}">${KIND[t].ad} +${t === c.uzman ? UZMAN : 0}</span>`).join('')}
         <span class="pill">CAN ${c.hp}</span><span class="pill">${c.eb} eb</span>
@@ -258,27 +266,48 @@ function progress() {
 
 function bonusOf(tur) { return CHARS[S.char].uzman === tur ? UZMAN : 0; }
 
-function chance(need) {           // P(d10 kuralı ile toplam >= need) — yaklaşık, patlama dahil
+function chance(dc, mod, mode, pre) {   // P(toplam >= dc), patlama ve felaket dahil
+  const dist = [];
+  if (mode === 'pre') dist.push([pre, 1]);
+  else for (let k = 1; k <= 10; k++) dist.push([k, mode === 'adv' ? (2 * k - 1) / 100 : .1]);
   let p = 0;
-  for (let r = 1; r <= 10; r++) {
-    if (r === 10) { for (let e = 1; e <= 10; e++) if (10 + e >= need) p += .01; }
-    else if (r === 1) { for (let e = 1; e <= 10; e++) if (1 - e >= need) p += .01; }
-    else if (r >= need) p += .1;
+  for (const [r, pr] of dist) {
+    if (r === 10 || r === 1) for (let e = 1; e <= 10; e++) { if (r + (r === 10 ? e : -e) + mod >= dc) p += pr / 10; }
+    else if (r + mod >= dc) p += pr;
   }
   return Math.round(p * 100);
+}
+
+function abilMode() {
+  if (!S.armed) return null;
+  return S.char === 'aldaci' ? 'isik' : S.char === 'mehmet' ? 'adv' : 'pre';
+}
+
+function abilPanel() {
+  const y = CHARS[S.char].yetenek;
+  if (S.armed) {
+    const extra = S.char === 'akbaba'
+      ? `<div class="pre-die"><div class="d10 small"><span>${S.pre}</span></div><span>Zar <b>${S.pre}</b> geldi. Ona göre seç.</span></div>` : '';
+    return `<div class="abil on"><div class="abil-top"><b>★ ${y.ad}</b><span>AKTİF</span></div><p>${y.uzun}</p>${extra}
+      ${S.char !== 'akbaba' ? '<button class="abil-btn ghost" id="abil-off">VAZGEÇ</button>' : ''}</div>`;
+  }
+  return `<div class="abil ${S.hak ? '' : 'used'}"><div class="abil-top"><b>★ ${y.ad}</b><span>${S.hak}/${YETENEK_HAK} HAK</span></div>
+    <p>${y.kisa}</p>${S.hak ? `<button class="abil-btn" id="abil-on">KULLAN</button>` : ''}</div>`;
 }
 
 function sceneScreen() {
   const sc = SCENES[S.scene];
   hud();
   const ch = sc.secenek.map((o, i) => {
-    const b = bonusOf(o.tur), tot = b + (S.intel ? INTEL : 0);
+    const b = bonusOf(o.tur), mode = abilMode();
+    const tot = b + (S.intel ? INTEL : 0) + (mode === 'isik' ? 5 : 0);
     const spec = b > 0;
+    const pc = chance(o.dc, tot, mode, S.pre);
     return `
     <button class="choice c-${o.tur} ${spec ? 'spec' : ''}" data-i="${i}">
       <div class="ch-top"><span class="ch-kind">${KIND[o.tur].ikon} ${KIND[o.tur].ad}</span><span class="ch-dc">ZOR <b>${o.dc}</b></span></div>
       <div class="ch-txt">${o.txt}</div>
-      <div class="ch-odds">d10 ${tot ? '+ ' + tot : ''}${spec ? ' <span class="star">★ UZMANLIK</span>' : ''} · şans ~%${chance(o.dc - tot)}</div>
+      <div class="ch-odds">d10 ${tot ? '+ ' + tot : ''}${spec ? ' <span class="star">★ UZMANLIK</span>' : ''} · şans ${mode === 'pre' && S.pre > 1 && S.pre < 10 ? (pc ? '<b class="sure ok">KESİN ✔</b>' : '<b class="sure no">İMKÂNSIZ ✖</b>') : '~%' + pc}</div>
     </button>`;
   }).join('');
   show(`
@@ -289,7 +318,16 @@ function sceneScreen() {
       <div class="story">${sc.metin.map(p => `<p>${p}</p>`).join('')}</div>
     </div>
     ${S.intel ? `<div class="intel">▲ BİLGİ AKTİF · SIRADAKİ ATIŞA +${INTEL}</div>` : ''}
+    ${abilPanel()}
     <div class="choices">${ch}</div>`);
+  const on = $('abil-on'), off = $('abil-off');
+  if (on) on.onclick = () => {
+    S.armed = true; vibrate(30);
+    if (S.char === 'akbaba') { S.pre = d10(); S.hak--; }
+    save(); sceneScreen();
+    const a = document.querySelector('.abil'); if (a) a.scrollIntoView({ block: 'center' });
+  };
+  if (off) off.onclick = () => { S.armed = false; save(); sceneScreen(); };
   document.querySelectorAll('.choice').forEach(b => b.onclick = () => choose(+b.dataset.i));
 }
 
@@ -298,19 +336,30 @@ function choose(i) {
   if (busy) return; busy = true;
   const o = SCENES[S.scene].secenek[i];
   const bonus = bonusOf(o.tur), intel = S.intel ? INTEL : 0;
-  const r = d10();
+  const mode = abilMode(), y = CHARS[S.char].yetenek;
+  let r, alt = 0, ab = 0;
+  if (mode === 'pre') r = S.pre;
+  else if (mode === 'adv') { const a = d10(), b = d10(); r = Math.max(a, b); alt = Math.min(a, b); }
+  else r = d10();
+  if (mode === 'isik') ab = 5;
+  if (mode && mode !== 'pre') S.hak--;
+  S.armed = false; S.pre = 0;
   let extra = 0;
   if (r === 10) extra = d10();
   else if (r === 1) extra = -d10();
-  const total = r + extra + bonus + intel;
+  const total = r + extra + bonus + intel + ab;
   const ok = total >= o.dc;
   const res = ok ? o.ok : o.no;
-  S.pending = { i, r, extra, bonus, intel, total, ok };
+  let hp = res.hp || 0, saved = 0;
+  if (mode === 'isik' && hp < 0) { saved = -hp; hp = 0; }
+  const cost = mode === 'adv' ? -y.bedel : 0;
+  const ebD = Math.max(-S.eb, res.eb || 0);
+  S.pending = { i, r, extra, bonus, intel, total, ok, mode, alt, ab, hp, cost, saved, eb: ebD };
   // etkileri hemen uygula ve kaydet (yenilemede tekrar atılamaz)
   S.intel = !!(ok && res.intel);
-  S.hp += res.hp || 0;
-  S.eb = Math.max(0, S.eb + (res.eb || 0));
-  S.log.push({ s: S.scene, tur: o.tur, ok, total, dc: o.dc });
+  S.hp += hp + cost;
+  S.eb += ebD;
+  S.log.push({ s: S.scene, tur: o.tur, ok, total, dc: o.dc, ab: !!mode });
   S.phase = 'result';
   save();
   rollAnim(o, S.pending, res);
@@ -342,12 +391,16 @@ function finish(o, p, res) {
   rb.classList.remove('spin');
   const crit = p.r === 10, fum = p.r === 1;
   let dice = `<div class="d10 ${crit ? 'crit' : fum ? 'fumble' : ''}"><span>${p.r}</span></div>`;
+  if (p.mode === 'adv') dice = `<div class="d10 small ghost-die"><span>${p.alt}</span></div>` + dice;
   if (p.extra) dice += `<span class="op">${p.extra > 0 ? '+' : '−'}</span><div class="d10 small ${crit ? 'crit' : 'fumble'}"><span>${Math.abs(p.extra)}</span></div>`;
   $('dr').innerHTML = dice;
   const parts = [`zar <b>${p.r}</b>`];
   if (p.extra) parts.push(`${p.extra > 0 ? 'kritik +' : 'felaket −'}<b>${Math.abs(p.extra)}</b>`);
   if (p.bonus) parts.push(`uzmanlık +<b>${p.bonus}</b>`);
   if (p.intel) parts.push(`bilgi +<b>${p.intel}</b>`);
+  if (p.mode === 'isik') parts.push(`ışıklar gitti +<b>5</b>`);
+  if (p.mode === 'adv') parts.push(`konser: <b>${p.alt}</b> ve <b>${p.r}</b>, iyisi`);
+  if (p.mode === 'pre') parts.push(`nişan: zar önceden görüldü`);
   $('math').innerHTML = parts.join(' · ');
   $('tot').textContent = p.total;
   $('vs').textContent = 'HEDEF ' + o.dc;
@@ -355,8 +408,11 @@ function finish(o, p, res) {
   vibrate(p.ok ? 40 : [80, 40, 120]);
 
   const fx = [];
-  if (res.hp) fx.push(`<span class="fx hp-">CAN ${res.hp}</span>`);
-  if (res.eb) fx.push(`<span class="fx ${res.eb > 0 ? 'eb+' : 'eb-'}">${res.eb > 0 ? '+' : ''}${res.eb} eb</span>`);
+  if (p.mode) fx.push(`<span class="fx abil-fx">★ ${CHARS[S.char].yetenek.ad}</span>`);
+  if (p.cost) fx.push(`<span class="fx hp-">COŞTURUCU ${p.cost} CAN</span>`);
+  if (p.hp) fx.push(`<span class="fx hp-">CAN ${p.hp}</span>`);
+  if (p.saved) fx.push(`<span class="fx intel">KARANLIK KORUDU: ${p.saved} CAN KURTULDU</span>`);
+  if (p.eb) fx.push(`<span class="fx ${p.eb > 0 ? 'eb+' : 'eb-'}">${p.eb > 0 ? '+' : ''}${p.eb} eb</span>`);
   if (p.ok && res.intel) fx.push(`<span class="fx intel">+${INTEL} BİLGİ</span>`);
 
   const box = document.createElement('div');
@@ -371,7 +427,7 @@ function finish(o, p, res) {
       ${fx.length ? `<div class="effects">${fx.join('')}</div>` : ''}</div>
     <button class="btn" id="next" style="margin-top:14px">${S.hp <= 0 ? 'SİNYAL KOPUYOR…' : S.scene + 1 >= SCENES.length ? 'SONU GÖR ►' : 'DEVAM ►'}</button>`;
   $('screen').appendChild(after);
-  hud(res.hp ? 'hp' : res.eb ? 'eb' : null);
+  hud(p.hp || p.cost ? 'hp' : p.eb ? 'eb' : null);
   $('next').onclick = advance;
   busy = false;
 }
@@ -389,7 +445,7 @@ function endScreen() {
   const e = dead ? FLATLINE : ENDINGS.filter(x => S.eb >= x.min).pop();
   const wins = S.log.filter(l => l.ok).length;
   const log = S.log.map(l => `
-    <li class="c-${l.tur}"><span>${SCENES[l.s].baslik} · ${KIND[l.tur].ad}</span>
+    <li class="c-${l.tur}"><span>${SCENES[l.s].baslik} · ${KIND[l.tur].ad}${l.ab ? ' ★' : ''}</span>
       <span class="${l.ok ? 'ok' : 'no'}">${l.total}/${l.dc} ${l.ok ? '✔' : '✖'}</span></li>`).join('');
   const others = ENDINGS.map(x => x.ad).concat(FLATLINE.ad).filter(a => a !== e.ad);
   show(`

@@ -170,3 +170,26 @@ main{flex:1;display:flex;flex-direction:column;gap:14px;padding:14px;max-width:6
 @media (prefers-reduced-motion:reduce){
   .glitch::before,.glitch::after,.title-art .big.glitchy,.spin .d10,.enter,.end-bad,.hit,.gain,.roll-box.fail,.bar i.low{animation:none}
 }
+
+/* ÖZEL YETENEK */
+.abil-mini{grid-column:1/-1;display:block;margin-top:8px;font-size:12px;line-height:1.4;color:var(--yel)}
+.abil-mini i{color:var(--dim);font-style:normal}
+.abil{position:relative;padding:12px 14px;background:rgba(252,238,10,.05);border:1px dashed var(--yel);clip-path:var(--cut)}
+.abil.on{border-style:solid;background:rgba(252,238,10,.1);box-shadow:inset 0 0 22px rgba(252,238,10,.15);animation:abpulse 1.6s infinite}
+@keyframes abpulse{50%{box-shadow:inset 0 0 34px rgba(252,238,10,.3)}}
+.abil.used{opacity:.45;border-color:var(--line)}
+.abil-top{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;letter-spacing:2px}
+.abil-top b{color:var(--yel);font-size:14px}
+.abil-top span{color:var(--dim)}
+.abil.on .abil-top span{color:var(--bg);background:var(--yel);padding:2px 8px;font-weight:800}
+.abil p{margin:8px 0 0;font-size:13px;line-height:1.5}
+.abil p b{color:var(--yel)}
+.abil-btn{margin-top:10px;width:100%;min-height:46px;font-size:15px;font-weight:900;letter-spacing:4px;color:var(--bg);background:var(--yel);border:none;
+  clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,12px 100%,0 calc(100% - 12px))}
+.abil-btn.ghost{background:transparent;color:var(--yel);border:1px solid var(--yel);min-height:40px;font-size:12px}
+.pre-die{display:flex;align-items:center;gap:12px;margin-top:10px;font-size:14px}
+.pre-die .d10{--k:var(--yel)}
+.sure.ok{color:var(--grn)}.sure.no{color:var(--red)}
+.ghost-die{opacity:.35;transform:scale(.8)}
+.fx.abil-fx{color:var(--bg);background:var(--yel);border-color:var(--yel)}
+@media (prefers-reduced-motion:reduce){.abil.on{animation:none}}
