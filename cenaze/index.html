@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#07070d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Cenaze İşi">
+<title>Constant City: Cenaze İşi</title>
+<link rel="icon" href="../icons/icon-192.png">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<link rel="stylesheet" href="oyun.css">
+</head>
+<body>
+<div class="scanlines" aria-hidden="true"></div>
+
+<header class="top">
+  <h1 class="glitch" data-text="CONSTANT CITY">CONSTANT CITY</h1>
+  <span class="tag" id="tag">CENAZE_İŞİ</span>
+</header>
+
+<div class="hud" id="hud" hidden>
+  <div class="hud-who"><b id="hud-name">—</b><small id="hud-role"></small></div>
+  <div class="hud-hp">
+    <div class="hud-lbl">CAN <span id="hud-hp-txt">0/0</span></div>
+    <div class="bar"><i id="hud-hp-bar"></i></div>
+  </div>
+  <div class="hud-eb"><div class="hud-lbl">PARA</div><b id="hud-eb">0</b><small>eb</small></div>
+</div>
+
+<main id="screen"></main>
+
+<script src="oyun.js"></script>
+</body>
+</html>
