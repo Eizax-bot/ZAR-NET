@@ -6,7 +6,7 @@ const STORAGE_KEY='constant-city-red-dice-v1';
 const STATS=['INT','REF','DEX','TECH','COOL','WILL','LUCK','MOVE','BODY','EMP'];
 const SKILL_NAMES=['Athletics','Brawling','Concentration','Conversation','Education','Evasion','First Aid','Human Perception','Language','Local Expert','Perception','Persuasion','Resist Torture/Drugs','Stealth','Trading','Acting','Endurance','Play Instrument','Interrogation','Shadowing','Streetwise','Bribery','Forgery','Gamble','Pick Lock','Basic Tech','Cybertech','Demolitions','Electronics/Security Tech','First Aid','Paramedic','Photography/Film','Weaponstech','Tracking','Animal Handling','Drive Land Vehicle','Pilot Air Vehicle','Pilot Sea Vehicle','Riding','Archery','Autofire','Handgun','Heavy Weapons','Shoulder Arms','Melee Weapon'];
 const RANGED=['Archery','Autofire','Handgun','Heavy Weapons','Shoulder Arms'];
-const MELEE=['Brawling','Melee Weapon'];
+const MELEE=['Melee Weapon','Brawling'];
 const blank=()=>({character:{name:'',stats:Object.fromEntries(STATS.map(s=>[s,0])),skills:{}},weapons:[],bonus:0,history:[]});
 function number(v,min=0,max=99){const n=Number(v);return Number.isFinite(n)?Math.max(min,Math.min(max,Math.trunc(n))):min;}
 function normalize(raw){
