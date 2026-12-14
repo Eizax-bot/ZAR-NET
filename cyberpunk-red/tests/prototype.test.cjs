@@ -130,11 +130,9 @@ test('Akbaba preset loads screenshot stats and skills without losing the previou
 });
 
 test('Akbaba preset includes shotgun, rifle and knife and restores prior weapons',()=>{
- const {dom,$}=boot();
- $('char-name').value='Existing Character';
- $('save-character').click();
- $('weapon-name').value='Old Weapon';$('weapon-dice').value='2';$('weapon-cap').value='8';$('weapon-loaded').value='8';$('weapon-reserve').value='0';$('weapon-type').value='Test';
- $('add-weapon').click();$('save-weapon').click();
+ const x=boot();
+ const {dom,$}=x;
+ addWeapon(x,{name:'Old Weapon',dice:2,capacity:8,loaded:8,reserve:0});
  $('akbaba-profile').click();
  const weapons=[...dom.window.document.querySelectorAll('.weapon')];
  assert.equal(weapons.length,3);
@@ -143,8 +141,6 @@ test('Akbaba preset includes shotgun, rifle and knife and restores prior weapons
  assert.match(weapons[1].textContent,/Rifle/);
  assert.match(weapons[1].textContent,/65\/65/);
  assert.match(weapons[2].textContent,/Knife/);
- assert.match(weapons[3].textContent,/Very Heavy Pistol/);
- assert.match(weapons[3].textContent,/YEDEK MÜHİMMAT 30/);
  $('akbaba-profile').click();
  assert.equal(dom.window.document.querySelectorAll('.weapon').length,1);
  assert.match(dom.window.document.querySelector('.weapon').textContent,/Old Weapon/);
