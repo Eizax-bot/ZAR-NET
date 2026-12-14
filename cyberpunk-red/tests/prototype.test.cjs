@@ -34,7 +34,7 @@ test('bonus persists across rolls and page reload',()=>{
 });
 test('character STAT and skill values feed skill and initiative rolls',()=>{
  const {dom,w,$}=boot();$('char-name').value='Test Runner';
- $('stat-fields').querySelector('[data-stat="REF"]').value='8';$('stat-fields').querySelector('[data-stat="INT"]').value='6';
+ $('stat-fields').querySelector('[data-stat="REF"]').value='8';$('stat-fields').querySelector('[data-stat="INT"]').value='6';$('stat-fields').querySelector('[data-stat="DEX"]').value='6';
  $('skill-fields').querySelector('[data-skill="Athletics"]').value='4';$('save-character').click();
  w.document.querySelector('[data-mode="skill"]').click();$('roll-stat').value='DEX';$('roll-stat').dispatchEvent(new w.Event('change',{bubbles:true}));$('roll-skill').value='Athletics';$('roll-button').click();
  const skillTotal=Number($('total').textContent);assert.ok(skillTotal>=11&&skillTotal<=20);
