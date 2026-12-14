@@ -144,7 +144,7 @@ test('Akbaba preset includes shotgun, rifle, knife and Very Heavy Pistol ammunit
  assert.match(weapons[1].textContent,/65\/65/);
  assert.match(weapons[2].textContent,/Knife/);
  assert.match(weapons[3].textContent,/Very Heavy Pistol/);
- assert.match(weapons[3].textContent,/30\/30/);
+ assert.match(weapons[3].textContent,/YEDEK MÜHİMMAT 30/);
  $('akbaba-profile').click();
  assert.equal(dom.window.document.querySelectorAll('.weapon').length,1);
  assert.match(dom.window.document.querySelector('.weapon').textContent,/Old Weapon/);
