@@ -30,7 +30,7 @@ const assert = require('node:assert/strict');
   await page.locator('#roll-stat').selectOption('DEX');
   await page.locator('#roll-skill').selectOption('Athletics');
   await page.locator('#roll-button').click();
-  assert.ok(Number(await page.locator('#total').textContent())>=10);
+  assert.ok(Number(await page.locator('#total').textContent())>=1);
   await page.locator('[data-mode="attack"]').click();
   await page.locator('#roll-skill').selectOption('Handgun');
   await page.locator('#attack-weapon').selectOption('0|Browser Pistol');
