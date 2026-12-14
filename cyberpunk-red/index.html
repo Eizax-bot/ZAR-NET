@@ -8,7 +8,7 @@
 </head>
 <body>
 <div class="scanlines"></div>
-<header><div class="brand"><small>CONSTANT CITY · 2045</small><h1>CYBERPUNK <b>RED</b></h1><span>ZAR TERMİNALİ / PROTOTİP 0.1</span></div><button id="profile-open" class="profile">KARAKTER <strong id="profile-name">AYARLANMADI</strong></button></header>
+<header><div class="brand"><small>CONSTANT CITY · 2045</small><h1>ZAR//<b>NET</b></h1><span>CONSTANT CITY 2045 · RED SYSTEM</span></div><button id="profile-open" class="profile">KARAKTER <strong id="profile-name">AYARLANMADI</strong></button></header>
 <main>
 <section id="dice-view" class="view active">
 <div class="mode-grid">
@@ -27,12 +27,12 @@
 <section class="panel history-panel"><div class="panel-title">SON ATIŞLAR <button id="clear-history" class="quiet">TEMİZLE</button></div><ol id="history"></ol><p id="history-empty">Henüz atış yok.</p></section>
 </section>
 <section id="character-view" class="view">
-<div class="panel"><div class="panel-title">KARAKTER KAYDI</div><label>Karakter adı<input id="char-name" placeholder="Karakter adı"></label><div id="stat-fields" class="stat-grid"></div><div class="panel-title sub">SKILL DEĞERLERİ</div><div id="skill-fields"></div><button id="save-character" class="roll small">KARAKTERİ KAYDET</button></div>
+<div class="panel"><div class="panel-title">KARAKTER KAYDI</div><label>Karakter adı<input id="char-name" placeholder="Karakter adı"></label><div id="stat-fields" class="stat-grid"></div><div class="panel-title sub">SKILL DEĞERLERİ</div><div id="skill-fields"></div><button id="save-character" class="roll small">KARAKTERİ KAYDET</button><button id="akbaba-profile" class="quiet">AKBABA PROFİLİNİ YÜKLE</button><p class="muted" id="profile-note">Akbaba profili mevcut karakterini koruyarak yüklenir.</p></div>
 </section>
 <section id="weapons-view" class="view">
 <div class="panel"><div class="panel-title">SİLAH ENVANTERİ <button id="add-weapon" class="quiet">+ SİLAH EKLE</button></div><div id="weapon-list"></div><div id="weapon-editor" class="editor hidden"><div class="panel-title">SİLAH KAYDI</div><label>Silah adı<input id="weapon-name" placeholder="Silah adı"></label><div class="two"><label>Hasar zarı<input id="weapon-dice" type="number" min="1" max="20" value="2"></label><label>Şarjör kapasitesi<input id="weapon-cap" type="number" min="0" max="999" value="10"></label></div><div class="two"><label>Şarjördeki mermi<input id="weapon-loaded" type="number" min="0" value="10"></label><label>Yedek mühimmat<input id="weapon-reserve" type="number" min="0" value="20"></label></div><label>Not / tür<input id="weapon-type" placeholder="Tabanca, tüfek..."></label><div class="two"><button id="save-weapon" class="roll small">KAYDET</button><button id="cancel-weapon" class="quiet">VAZGEÇ</button></div></div></div>
 </section>
-<section id="settings-view" class="view"><div class="panel"><div class="panel-title">AYARLAR</div><p>Veriler bu cihazda saklanır. Bu prototip ZAR//NET ana uygulamasının kayıt anahtarlarını kullanmaz.</p><button id="reset-app" class="quiet danger">BU MODÜLÜN VERİLERİNİ SIFIRLA</button></div></section>
+<section id="settings-view" class="view"><div class="panel"><div class="panel-title">AYARLAR</div><p>Karakter, silah, bonus ve zar geçmişi bu cihazda saklanır.</p><button id="reset-app" class="quiet danger">BU CİHAZDAKİ VERİLERİ SIFIRLA</button></div></section>
 </main>
 <nav><button class="nav active" data-view="dice">ZAR</button><button class="nav" data-view="character">KARAKTER</button><button class="nav" data-view="weapons">SİLAHLAR</button><button class="nav" data-view="settings">AYARLAR</button></nav>
 <script src="app.js"></script>

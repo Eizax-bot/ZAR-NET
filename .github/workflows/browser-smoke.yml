@@ -1,7 +1,7 @@
 name: Browser smoke tests
 on:
   push:
-    branches: [dev/constant-city, feat/skill-stat-filter]
+    branches: [dev/constant-city, feat/akbaba-character-profile]
   workflow_dispatch:
 permissions:
   contents: read
