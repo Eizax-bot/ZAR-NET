@@ -21,6 +21,7 @@ const assert = require('node:assert/strict');
 
     await page.locator('#roll').click();
     await page.waitForFunction(() => /^-?\d+$/.test(document.getElementById('total').textContent.trim()), null, { timeout: 6000 });
+    await page.waitForFunction(() => document.getElementById('result').classList.contains('landed'), null, { timeout: 5000 });
     const total = Number((await page.locator('#total').textContent()).trim());
     assert.ok(Number.isFinite(total), 'Zar sonucu sayısal olmalı');
 
