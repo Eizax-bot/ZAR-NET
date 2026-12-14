@@ -18,12 +18,14 @@ const SKILL_STATS={
 const skillOptionsForStat=stat=>SKILL_NAMES.filter(name=>SKILL_STATS[name]===stat).sort((a,b)=>a.localeCompare(b));
 const RANGED=['Archery','Autofire','Handgun','Heavy Weapons','Shoulder Arms'];
 const MELEE=['Melee Weapon','Brawling','Martial Arts'];
-const blank=()=>({character:{name:'',stats:Object.fromEntries(STATS.map(s=>[s,0])),skills:{}},weapons:[],bonus:0,history:[]});
+const blank=()=>({character:{name:'',stats:Object.fromEntries(STATS.map(s=>[s,0])),skills:{}},savedCharacter:null,weapons:[],bonus:0,history:[]});
 function number(v,min=0,max=99){const n=Number(v);return Number.isFinite(n)?Math.max(min,Math.min(max,Math.trunc(n))):min;}
 function normalize(raw){
  const d=blank();if(!raw||typeof raw!=='object'||Array.isArray(raw))return d;
  const c=raw.character&&typeof raw.character==='object'?raw.character:{};
  d.character.name=typeof c.name==='string'?c.name.slice(0,60):'';
+ const saved=raw.savedCharacter&&typeof raw.savedCharacter==='object'?raw.savedCharacter:null;
+ if(saved){d.savedCharacter={name:typeof saved.name==='string'?saved.name.slice(0,60):'',stats:Object.fromEntries(STATS.map(s=>[s,number(saved.stats?.[s])])),skills:{}};if(saved.skills&&typeof saved.skills==='object')for(const [k,v] of Object.entries(saved.skills))d.savedCharacter.skills[k.slice(0,60)]=number(v);}
  for(const s of STATS)d.character.stats[s]=number(c.stats?.[s]);
  if(c.skills&&typeof c.skills==='object'&&!Array.isArray(c.skills))for(const [k,v] of Object.entries(c.skills)){if(k.trim())d.character.skills[k.slice(0,60)]=number(v);}
  if(Array.isArray(raw.weapons))d.weapons=raw.weapons.slice(0,50).filter(w=>w&&typeof w==='object'&&typeof w.name==='string').map(w=>{const capacity=number(w.capacity,0,999);return{name:w.name.slice(0,60),type:typeof w.type==='string'?w.type.slice(0,40):'',dice:number(w.dice,1,20),capacity,loaded:Math.min(capacity,number(w.loaded,0,999)),reserve:number(w.reserve,0,9999)};});
@@ -104,6 +106,19 @@ $('roll-button').addEventListener('click',roll);
 document.querySelectorAll('.nav').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.nav').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.view').forEach(x=>x.classList.toggle('active',x.id===b.dataset.view+'-view'));}));
 $('profile-open').addEventListener('click',()=>document.querySelector('[data-view="character"]').click());
 $('save-character').addEventListener('click',()=>{state.character.name=$('char-name').value.trim().slice(0,60);document.querySelectorAll('[data-stat]').forEach(i=>state.character.stats[i.dataset.stat]=number(i.value));document.querySelectorAll('[data-skill]').forEach(i=>state.character.skills[i.dataset.skill]=number(i.value));save();renderAll();});
+const AKBABA_PROFILE={"name":"Akbaba","stats":{"INT":6,"REF":6,"DEX":7,"TECH":7,"COOL":5,"WILL":3,"LUCK":7,"MOVE":7,"BODY":7,"EMP":5},"skills":{"Persuasion":2,"Athletics":2,"Brawling":6,"Evasion":6,"Melee Weapon":6,"Stealth":2,"Conversation":2,"Human Perception":2,"Education":2,"Language":6,"Local Expert":2,"Perception":2,"Science":2,"Shoulder Arms":6,"Basic Tech":6,"Cybertech":6,"Electronics/Security Tech":6,"First Aid":2,"Paramedic":4,"Weaponstech":6,"Concentration":2}};
+$('akbaba-profile').addEventListener('click',()=>{
+ if(state.character.name==='Akbaba'&&state.savedCharacter){
+  state.character=state.savedCharacter;state.savedCharacter=null;
+  $('profile-note').textContent='Önceki karakterin geri yüklendi.';
+ }else{
+  state.savedCharacter={name:state.character.name,stats:{...state.character.stats},skills:{...state.character.skills}};
+  state.character={name:AKBABA_PROFILE.name,stats:{...AKBABA_PROFILE.stats},skills:{...AKBABA_PROFILE.skills}};
+  $('profile-note').textContent='Akbaba yüklendi. Önceki karakterin yedekte.';
+ }
+ save();renderAll();$('akbaba-profile').textContent=state.character.name==='Akbaba'?'ÖNCEKİ KARAKTERE DÖN':'AKBABA PROFİLİNİ YÜKLE';
+});
+
 function openEditor(i=-1){editingWeapon=i;const w=i>=0?state.weapons[i]:{name:'',dice:1,capacity:10,loaded:10,reserve:20,type:''};$('weapon-editor').classList.remove('hidden');$('weapon-name').value=w.name;$('weapon-dice').value=w.dice;$('weapon-cap').value=w.capacity;$('weapon-loaded').value=w.loaded;$('weapon-reserve').value=w.reserve;$('weapon-type').value=w.type||'';}
 $('add-weapon').addEventListener('click',()=>openEditor());
 $('cancel-weapon').addEventListener('click',()=>$('weapon-editor').classList.add('hidden'));
@@ -113,4 +128,5 @@ $('clear-history').addEventListener('click',()=>{state.history=[];save();renderH
 $('reset-app').addEventListener('click',()=>{if(confirm('Bu modülün karakter, silah ve zar geçmişi verileri silinsin mi?')){localStorage.removeItem(STORAGE_KEY);state=blank();renderAll();}});
 function renderAll(){renderCharacter();renderWeapons();renderFields();renderHistory();}
 renderAll();
+$('akbaba-profile').textContent=state.character.name==='Akbaba'&&state.savedCharacter?'ÖNCEKİ KARAKTERE DÖN':'AKBABA PROFİLİNİ YÜKLE';
 if('serviceWorker'in navigator&&location.protocol!=='file:'){addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));}
