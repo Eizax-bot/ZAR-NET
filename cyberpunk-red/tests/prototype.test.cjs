@@ -6,11 +6,16 @@ const {JSDOM}=require('jsdom');
 const root=path.join(__dirname,'..');
 const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
 const app=fs.readFileSync(path.join(root,'app.js'),'utf8');
-function boot(){
+function boot(seed=null){
  const dom=new JSDOM(html,{url:'https://constant-city.test/cyberpunk-red/',runScripts:'outside-only',pretendToBeVisual:true});
  const w=dom.window;w.alert=()=>{};w.confirm=()=>true;
+ if(seed!==null)w.localStorage.setItem('constant-city-red-dice-v1',seed);
  w.eval(app);
  return {dom,w,$:id=>w.document.getElementById(id)};
+}
+function addWeapon(x,{name='Test Pistol',dice=2,capacity=10,loaded=3,reserve=12}={}){
+ const {$,w}=x;w.document.querySelector('[data-view="weapons"]').click();$('add-weapon').click();
+ $('weapon-name').value=name;$('weapon-dice').value=String(dice);$('weapon-cap').value=String(capacity);$('weapon-loaded').value=String(loaded);$('weapon-reserve').value=String(reserve);$('save-weapon').click();
 }
 test('app initializes all four modes and navigation',()=>{
  const {dom,w,$}=boot();
@@ -24,45 +29,55 @@ test('bonus persists across rolls and page reload',()=>{
  assert.equal(x.$('bonus-value').textContent,'+2');
  x.$('roll-button').click();assert.match(x.$('breakdown').textContent,/BONUS \+2/);
  const stored=x.w.localStorage.getItem('constant-city-red-dice-v1');assert.ok(stored);
- x.dom.window.close();x=boot();assert.equal(x.$('bonus-value').textContent,'+2');
+ x.dom.window.close();x=boot(stored);assert.equal(x.$('bonus-value').textContent,'+2');
  x.$('bonus-reset').click();assert.equal(x.$('bonus-value').textContent,'0');x.dom.window.close();
 });
 test('character STAT and skill values feed skill and initiative rolls',()=>{
- const {dom,w,$}=boot();
- $('char-name').value='Test Runner';
- $('stat-fields').querySelector('[data-stat="REF"]').value='8';
- $('stat-fields').querySelector('[data-stat="INT"]').value='6';
- $('skill-fields').querySelector('[data-skill="Athletics"]').value='4';
- $('save-character').click();
- w.document.querySelector('[data-mode="skill"]').click();
- $('roll-stat').value='INT';$('roll-skill').value='Athletics';$('roll-button').click();
+ const {dom,w,$}=boot();$('char-name').value='Test Runner';
+ $('stat-fields').querySelector('[data-stat="REF"]').value='8';$('stat-fields').querySelector('[data-stat="INT"]').value='6';
+ $('skill-fields').querySelector('[data-skill="Athletics"]').value='4';$('save-character').click();
+ w.document.querySelector('[data-mode="skill"]').click();$('roll-stat').value='INT';$('roll-skill').value='Athletics';$('roll-button').click();
  const skillTotal=Number($('total').textContent);assert.ok(skillTotal>=11&&skillTotal<=20);
  w.document.querySelector('[data-mode="initiative"]').click();$('roll-button').click();
  const init=Number($('total').textContent);assert.ok(init>=9&&init<=18);
  assert.equal($('profile-name').textContent,'Test Runner');dom.window.close();
 });
-test('weapon CRUD, damage dice and ammunition operations',()=>{
- const {dom,w,$}=boot();
- w.document.querySelector('[data-view="weapons"]').click();$('add-weapon').click();
- $('weapon-name').value='Test Pistol';$('weapon-dice').value='2';$('weapon-cap').value='10';$('weapon-loaded').value='3';$('weapon-reserve').value='12';$('save-weapon').click();
- assert.match($('weapon-list').textContent,/Test Pistol/);
- let weaponButton=$('weapon-list').querySelector('[data-action="fire"]');weaponButton.click();
+test('ranged attack uses REF and consumes one selected weapon round; melee uses DEX and does not consume ammo',()=>{
+ const x=boot(),{dom,w,$}=x;addWeapon(x,{loaded:3,reserve:12});
+ $('stat-fields').querySelector('[data-stat="REF"]').value='7';$('stat-fields').querySelector('[data-stat="DEX"]').value='5';
+ $('skill-fields').querySelector('[data-skill="Handgun"]').value='3';$('skill-fields').querySelector('[data-skill="Melee Weapon"]').value='4';$('save-character').click();
+ w.document.querySelector('[data-view="dice"]').click();w.document.querySelector('[data-mode="attack"]').click();
+ assert.equal($('attack-stat-label').textContent,'REF');$('roll-skill').value='Handgun';$('attack-weapon').value='0|Test Pistol';$('roll-button').click();
  assert.match($('weapon-list').textContent,/MERMİ 2\/10/);
- $('weapon-list').querySelector('[data-action="reload"]').click();
- assert.match($('weapon-list').textContent,/MERMİ 10\/10/);assert.match($('weapon-list').textContent,/YEDEK 4/);
+ const ranged=Number($('total').textContent);assert.ok(ranged>=11&&ranged<=20);
+ $('attack-kind').value='melee';$('attack-kind').dispatchEvent(new w.Event('change',{bubbles:true}));
+ assert.equal($('attack-stat-label').textContent,'DEX');assert.equal($('roll-skill').value,'Melee Weapon');
+ $('roll-button').click();assert.match($('weapon-list').textContent,/MERMİ 2\/10/);
+ const melee=Number($('total').textContent);assert.ok(melee>=10&&melee<=19);dom.window.close();
+});
+test('weapon CRUD, damage dice and ammunition operations',()=>{
+ const {dom,w,$}=boot();addWeapon({dom,w,$});
+ assert.match($('weapon-list').textContent,/Test Pistol/);
+ $('weapon-list').querySelector('[data-action="fire"]').click();assert.match($('weapon-list').textContent,/MERMİ 2\/10/);
+ $('weapon-list').querySelector('[data-action="reload"]').click();assert.match($('weapon-list').textContent,/MERMİ 10\/10/);assert.match($('weapon-list').textContent,/YEDEK 4/);
  $('weapon-list').querySelector('[data-action="edit"]').click();$('weapon-name').value='Edited Pistol';$('save-weapon').click();
  assert.match($('weapon-list').textContent,/Edited Pistol/);
- $('weapon-list').querySelector('[data-action="delete"]').click();assert.match($('weapon-list').textContent,/Henüz silah eklenmedi/);
- dom.window.close();
+ $('weapon-list').querySelector('[data-action="delete"]').click();assert.match($('weapon-list').textContent,/Henüz silah eklenmedi/);dom.window.close();
 });
-test('damage roll displays exactly configured d6 dice and history can be cleared',()=>{
- const {dom,w,$}=boot();
- w.document.querySelector('[data-view="weapons"]').click();$('add-weapon').click();
- $('weapon-name').value='Shotgun';$('weapon-dice').value='5';$('weapon-cap').value='8';$('weapon-loaded').value='8';$('weapon-reserve').value='16';$('save-weapon').click();
- w.document.querySelector('[data-mode="damage"]').click();$('roll-button').click();
- assert.equal($('dice-results').querySelectorAll('.die').length,5);
+test('damage dice count, displayed notation and history remain consistent',()=>{
+ const x=boot(),{dom,w,$}=x;addWeapon(x,{name:'Shotgun',dice:5,capacity:8,loaded:8,reserve:16});
+ w.document.querySelector('[data-view="dice"]').click();w.document.querySelector('[data-mode="damage"]').click();$('roll-button').click();
+ assert.equal($('dice-results').querySelectorAll('.die').length,5);assert.equal($('roll-notation').textContent,'5d6');
  const values=[...$('dice-results').querySelectorAll('.die')].map(e=>Number(e.textContent));
  assert.ok(values.every(n=>n>=1&&n<=6));assert.equal(Number($('total').textContent),values.reduce((a,b)=>a+b,0));
- assert.equal($('history').children.length,1);$('clear-history').click();assert.equal($('history').children.length,0);
- dom.window.close();
+ assert.equal($('history').children.length,1);$('clear-history').click();assert.equal($('history').children.length,0);dom.window.close();
+});
+test('weapon dice are clamped to the supported 1–20 range and notation matches actual dice',()=>{
+ const x=boot(),{dom,w,$}=x;addWeapon(x,{name:'Heavy Weapon',dice:99});
+ assert.match($('weapon-list').textContent,/20d6/);
+ w.document.querySelector('[data-view="dice"]').click();w.document.querySelector('[data-mode="damage"]').click();$('roll-button').click();
+ assert.equal($('dice-results').querySelectorAll('.die').length,20);assert.equal($('roll-notation').textContent,'20d6');dom.window.close();
+});
+test('malformed stored state safely falls back to a blank character',()=>{
+ const {dom,$}=boot('{not-json');assert.equal($('profile-name').textContent,'AYARLANMADI');assert.equal($('bonus-value').textContent,'0');dom.window.close();
 });
