@@ -1,7 +1,7 @@
 name: Cyberpunk RED prototype checks
 on:
   push:
-    branches: [dev/constant-city, feat/skill-stat-filter]
+    branches: [dev/constant-city, feat/akbaba-character-profile]
     paths:
       - 'cyberpunk-red/**'
       - '.github/workflows/cyberpunk-red-check.yml'

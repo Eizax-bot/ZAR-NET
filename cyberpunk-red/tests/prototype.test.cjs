@@ -104,3 +104,27 @@ test('Skill Check rejects a mismatched STAT and Skill even if the DOM is tampere
 test('malformed stored state safely falls back to a blank character',()=>{
  const {dom,$}=boot('{not-json');assert.equal($('profile-name').textContent,'AYARLANMADI');assert.equal($('bonus-value').textContent,'0');dom.window.close();
 });
+
+test('Akbaba preset loads screenshot stats and skills without losing the previous character',()=>{
+ const {dom,$}=boot();
+ $('char-name').value='Existing Character';
+ $('stat-fields').querySelector('[data-stat="REF"]').value='4';
+ $('skill-fields').querySelector('[data-skill="Handgun"]').value='5';
+ $('save-character').click();
+ $('akbaba-profile').click();
+ assert.equal($('profile-name').textContent,'Akbaba');
+ assert.equal($('stat-fields').querySelector('[data-stat="INT"]').value,'6');
+ assert.equal($('stat-fields').querySelector('[data-stat="REF"]').value,'6');
+ assert.equal($('stat-fields').querySelector('[data-stat="DEX"]').value,'7');
+ assert.equal($('stat-fields').querySelector('[data-stat="EMP"]').value,'5');
+ assert.equal($('skill-fields').querySelector('[data-skill="Persuasion"]').value,'2');
+ assert.equal($('skill-fields').querySelector('[data-skill="Athletics"]').value,'2');
+ assert.equal($('skill-fields').querySelector('[data-skill="Brawling"]').value,'6');
+ assert.equal($('skill-fields').querySelector('[data-skill="Shoulder Arms"]').value,'6');
+ assert.equal($('skill-fields').querySelector('[data-skill="First Aid"]').value,'2');
+ $('akbaba-profile').click();
+ assert.equal($('profile-name').textContent,'Existing Character');
+ assert.equal($('stat-fields').querySelector('[data-stat="REF"]').value,'4');
+ assert.equal($('skill-fields').querySelector('[data-skill="Handgun"]').value,'5');
+ dom.window.close();
+});
