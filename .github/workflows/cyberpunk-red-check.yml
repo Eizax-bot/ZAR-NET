@@ -1,0 +1,22 @@
+name: Cyberpunk RED prototype checks
+on:
+  push:
+    branches: [dev/constant-city]
+    paths:
+      - 'cyberpunk-red/**'
+      - '.github/workflows/cyberpunk-red-check.yml'
+  workflow_dispatch:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: cyberpunk-red
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm install --no-save jsdom
+      - run: node --check app.js
+      - run: node --test tests/*.test.cjs
