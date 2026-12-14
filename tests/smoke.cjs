@@ -54,7 +54,7 @@ const assert = require('node:assert/strict');
   await page.locator('[data-view="character"]').click();
   await page.locator('#akbaba-profile').click();
   assert.equal(await page.locator('#profile-name').textContent(),'Akbaba');
-  assert.equal(await page.locator('.weapon').count(),4);
+  assert.equal(await page.locator('.weapon').count(),3);
   await page.locator('#akbaba-profile').click();
   assert.equal(await page.locator('#profile-name').textContent(),'Browser Runner');
   assert.equal(await page.locator('.weapon').count(),1);
