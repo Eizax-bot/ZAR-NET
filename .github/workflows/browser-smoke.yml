@@ -34,4 +34,13 @@ jobs:
       - name: Run ZAR//NET browser tests
         run: node tests/smoke.cjs
       - name: Run Constant City RED mobile browser test
-        run: node cyberpunk-red/tests/browser-smoke.cjs
+        run: |
+          mkdir -p artifacts
+          node cyberpunk-red/tests/browser-smoke.cjs
+      - name: Upload Constant City mobile screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: constant-city-mobile-preview
+          path: artifacts/*.png
+          if-no-files-found: warn
