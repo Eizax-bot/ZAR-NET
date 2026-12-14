@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#07070d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ZAR//NET">
+<title>ZAR//NET</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="scanlines" aria-hidden="true"></div>
+
+<header class="top">
+  <h1 class="glitch" data-text="ZAR//NET">ZAR//NET</h1>
+  <span class="tag">DICE_DAEMON v2.0</span>
+</header>
+
+<main>
+  <section id="tab-roll" class="tab active">
+    <div class="result" id="result">
+      <div class="label" id="res-label">HAZIR</div>
+      <div class="big" id="total">--</div>
+      <div class="dice" id="dice"></div>
+      <div class="breakdown" id="breakdown">Zarını seç, AT'a bas.</div>
+      <div class="banner" id="banner" hidden></div>
+    </div>
+
+    <div class="ctl-label hint">ZARA DOKUN → EKLE</div>
+    <div class="types" id="types">
+      <button data-s="4">d4</button><button data-s="6">d6</button><button data-s="8">d8</button>
+      <button data-s="10">d10</button><button data-s="12">d12</button><button data-s="20">d20</button>
+      <button data-s="100">d100</button>
+    </div>
+
+    <div class="pool">
+      <div class="pool-chips" id="pool"></div>
+      <button class="reset" id="reset" aria-label="Seti sıfırla">SIFIRLA</button>
+    </div>
+
+    <div class="control bonus-row">
+      <div class="ctl-label">+ SAYI <small>(bonus)</small></div>
+      <div class="stepper sm">
+        <button class="step" data-target="mod" data-delta="-1" aria-label="Bonus azalt">−</button>
+        <output id="mod-val">0</output>
+        <button class="step" data-target="mod" data-delta="1" aria-label="Bonus artır">+</button>
+      </div>
+    </div>
+
+    <button class="roll" id="roll">AT <span id="roll-label">1d20</span></button>
+  </section>
+
+  <section id="tab-hist" class="tab">
+    <div class="hist-head">
+      <div class="label">SON 10 ATIŞ</div>
+      <button class="clear" id="clear-hist">TEMİZLE</button>
+    </div>
+    <ol class="history" id="history"></ol>
+    <p class="empty" id="hist-empty">Henüz atış yok, choom.</p>
+  </section>
+</main>
+
+<nav class="tabs">
+  <button data-tab="tab-roll" class="active">ZARLAR</button>
+  <button data-tab="tab-hist">GEÇMİŞ</button>
+</nav>
+
+<script src="app.js"></script>
+</body>
+</html>

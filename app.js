@@ -1,161 +1,101 @@
 'use strict';
-const $ = id => document.getElementById(id);
-
-function rnd(n) {
-  const a = new Uint32Array(1), lim = Math.floor(0x100000000 / n) * n;
-  do crypto.getRandomValues(a); while (a[0] >= lim);
-  return (a[0] % n) + 1;
+// ZAR//NET zar çekirdeği: orijinal rnd() rejection-sampling algoritması doğrudan taşındı.
+const $=id=>document.getElementById(id);
+function rnd(n){const a=new Uint32Array(1),lim=Math.floor(0x100000000/n)*n;do crypto.getRandomValues(a);while(a[0]>=lim);return(a[0]%n)+1;}
+const STORAGE_KEY='constant-city-red-dice-v1';
+const STATS=['INT','REF','DEX','TECH','COOL','WILL','LUCK','MOVE','BODY','EMP'];
+const SKILL_NAMES=['Accounting','Acting','Air Vehicle Tech','Animal Handling','Archery','Athletics','Autofire','Basic Tech','Brawling','Bribery','Bureaucracy','Business','Composition','Conceal/Reveal Object','Concentration','Conversation','Contortionist','Criminology','Cryptography','Cybertech','Dance','Deduction','Demolitions','Drive Land Vehicle','Education','Electronics/Security Tech','Endurance','Evasion','First Aid','Forgery','Gamble','Handgun','Heavy Weapons','Human Perception','Interrogation','Language','Land Vehicle Tech','Library Search','Lip Reading','Local Expert','Martial Arts','Melee Weapon','Paint/Draw/Sculpt','Paramedic','Perception','Persuasion','Personal Grooming','Photography/Film','Pick Lock','Pick Pocket','Pilot Air Vehicle','Pilot Sea Vehicle','Play Instrument','Resist Torture/Drugs','Riding','Science','Sea Vehicle Tech','Shoulder Arms','Stealth','Streetwise','Tactics','Tracking','Trading','Wardrobe & Style','Weaponstech','Wilderness Survival'];
+const RANGED=['Archery','Autofire','Handgun','Heavy Weapons','Shoulder Arms'];
+const MELEE=['Melee Weapon','Brawling','Martial Arts'];
+const blank=()=>({character:{name:'',stats:Object.fromEntries(STATS.map(s=>[s,0])),skills:{}},weapons:[],bonus:0,history:[]});
+function number(v,min=0,max=99){const n=Number(v);return Number.isFinite(n)?Math.max(min,Math.min(max,Math.trunc(n))):min;}
+function normalize(raw){
+ const d=blank();if(!raw||typeof raw!=='object'||Array.isArray(raw))return d;
+ const c=raw.character&&typeof raw.character==='object'?raw.character:{};
+ d.character.name=typeof c.name==='string'?c.name.slice(0,60):'';
+ for(const s of STATS)d.character.stats[s]=number(c.stats?.[s]);
+ if(c.skills&&typeof c.skills==='object'&&!Array.isArray(c.skills))for(const [k,v] of Object.entries(c.skills)){if(k.trim())d.character.skills[k.slice(0,60)]=number(v);}
+ if(Array.isArray(raw.weapons))d.weapons=raw.weapons.slice(0,50).filter(w=>w&&typeof w==='object'&&typeof w.name==='string').map(w=>{const capacity=number(w.capacity,0,999);return{name:w.name.slice(0,60),type:typeof w.type==='string'?w.type.slice(0,40):'',dice:number(w.dice,1,20),capacity,loaded:Math.min(capacity,number(w.loaded,0,999)),reserve:number(w.reserve,0,9999)};});
+ d.bonus=number(raw.bonus,-99,99);
+ if(Array.isArray(raw.history))d.history=raw.history.slice(0,10).filter(h=>h&&typeof h.label==='string'&&Number.isFinite(Number(h.total))).map(h=>({label:h.label.slice(0,100),total:number(h.total,-9999,99999),detail:typeof h.detail==='string'?h.detail.slice(0,500):'',time:number(h.time,0,Number.MAX_SAFE_INTEGER),dice:Array.isArray(h.dice)?h.dice.slice(0,30).map(x=>number(x,1,100)):[],mode:String(h.mode||'').slice(0,20)}));
+ return d;
 }
-const vibrate = p => { try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} };
-
-const SIDES = [4, 6, 8, 10, 12, 20, 100];
-const MAX_PER = 30, MAX_TOTAL = 60;
-const LS = 'zar-net-state';
-let saved = {};
-try { saved = JSON.parse(localStorage.getItem(LS) || '{}'); } catch (e) {}
-const state = { pool: saved.pool || (saved.sides ? { [saved.sides]: saved.count || 1 } : { 20: 1 }),
-  mod: saved.mod || 0, history: saved.history || [] };
-const save = () => { try { localStorage.setItem(LS, JSON.stringify(state)); } catch (e) {} };
-const MOD_LIM = [-50, 99];
-
-const fmtMod = m => (m > 0 ? ' + ' + m : m < 0 ? ' − ' + Math.abs(m) : '');
-const groups = () => SIDES.filter(s => state.pool[s] > 0).sort((a, b) => b - a).map(s => [s, state.pool[s]]);
-const diceCount = () => groups().reduce((a, [, c]) => a + c, 0);
-const notation = () => groups().map(([s, c]) => c + 'd' + s).join(' + ') + fmtMod(state.mod);
-
-function renderControls() {
-  $('mod-val').textContent = (state.mod > 0 ? '+' : '') + state.mod;
-  const g = groups();
-  $('roll-label').textContent = g.length ? notation() : 'ZAR SEÇ';
-  $('roll').disabled = !g.length;
-  document.querySelectorAll('#types button').forEach(b => {
-    const c = state.pool[b.dataset.s] || 0;
-    b.classList.toggle('on', c > 0);
-    b.dataset.count = c ? '×' + c : '';
-  });
-  $('pool').innerHTML = g.length
-    ? g.map(([s, c]) => `<button data-s="${s}" aria-label="Bir d${s} çıkar">${c}d${s} <b>−</b></button>`).join('')
-    : '<span class="pool-empty">Set boş</span>';
+let state=blank(),mode='skill',editingWeapon=-1;
+try{state=normalize(JSON.parse(localStorage.getItem(STORAGE_KEY)||'null'));}catch{state=blank();}
+function save(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(state));}catch(e){console.warn('Local storage unavailable',e);}}
+function safe(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+const modes={skill:['SKILL CHECK','STAT + SKILL + d10'],attack:['ATTACK ROLL','STAT + SKILL + d10'],initiative:['INITIATIVE','REF + d10'],damage:['DAMAGE ROLL','SİLAH HASAR ZARI']};
+function skillOptions(){return [...new Set([...SKILL_NAMES,...Object.keys(state.character.skills||{})])].sort((a,b)=>a.localeCompare(b));}
+function selectOptions(items,selected){return items.map(v=>'<option value="'+safe(v)+'" '+(String(v)===String(selected)?'selected':'')+'>'+safe(v)+'</option>').join('');}
+function selectedWeapon(){const el=$('roll-weapon')||$('attack-weapon');if(!el||el.value==='')return null;const i=Number(String(el.value).split('|')[0]);return Number.isInteger(i)?state.weapons[i]||null:null;}
+function renderFields(){
+ $('mode-title').textContent=modes[mode][0];$('mode-hint').textContent=modes[mode][1];
+ const stats=state.character.stats||{};
+ if(mode==='skill')$('roll-fields').innerHTML='<label>STAT<select id="roll-stat">'+selectOptions(STATS,'INT')+'</select></label><label>SKILL<select id="roll-skill">'+selectOptions(skillOptions(),'')+'</select></label>';
+ else if(mode==='attack')$('roll-fields').innerHTML='<label>SALDIRI TÜRÜ<select id="attack-kind"><option value="ranged">MENZİLLİ</option><option value="melee">YAKIN DÖVÜŞ</option></select></label><div class="fixed-stat"><span id="attack-stat-label">REF</span><strong id="attack-stat-value">'+number(stats.REF)+'</strong></div><label>SKILL<select id="roll-skill">'+selectOptions(RANGED,'Handgun')+'</select></label><label>SİLAH / MERMİ<select id="attack-weapon"><option value="">MÜHİMMAT TAKİBİ YOK</option>'+selectOptions(state.weapons.map((w,i)=>String(i)+'|'+w.name),'')+'</select></label>';
+ else if(mode==='initiative')$('roll-fields').innerHTML='<div class="fixed-stat"><span>REF</span><strong>'+number(stats.REF)+'</strong></div>';
+ else $('roll-fields').innerHTML='<label>SİLAH<select id="roll-weapon">'+selectOptions(state.weapons.map((w,i)=>String(i)+'|'+w.name),state.weapons.length?'0':'')+'</select></label>';
+ $('bonus-value').textContent=(state.bonus>0?'+':'')+state.bonus;
+ $('bonus-reset').disabled=state.bonus===0;
 }
-
-$('types').addEventListener('click', e => {
-  const s = e.target.closest('button')?.dataset.s; if (!s) return;
-  if ((state.pool[s] || 0) >= MAX_PER || diceCount() >= MAX_TOTAL) { vibrate([20, 30, 20]); return; }
-  state.pool[s] = (state.pool[s] || 0) + 1; renderControls(); save(); vibrate(8);
-});
-$('pool').addEventListener('click', e => {
-  const s = e.target.closest('button')?.dataset.s; if (!s) return;
-  state.pool[s] = Math.max(0, (state.pool[s] || 0) - 1); renderControls(); save(); vibrate(8);
-});
-$('reset').addEventListener('click', () => { state.pool = {}; state.mod = 0; renderControls(); save(); vibrate(15); });
-
-// Bonus stepper: tap or hold
-document.querySelectorAll('.step').forEach(btn => {
-  let t1, t2;
-  const d = +btn.dataset.delta;
-  const bump = () => { state.mod = Math.max(MOD_LIM[0], Math.min(MOD_LIM[1], state.mod + d)); renderControls(); vibrate(5); };
-  const stop = () => { clearTimeout(t1); clearInterval(t2); save(); };
-  btn.addEventListener('pointerdown', e => {
-    e.preventDefault(); bump();
-    t1 = setTimeout(() => { t2 = setInterval(bump, 80); }, 400);
-  });
-  ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => btn.addEventListener(ev, stop));
-});
-
-// Tabs
-document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => {
-  document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('active', x === b));
-  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.id === b.dataset.tab));
-  if (b.dataset.tab === 'tab-hist') renderHistory();
-}));
-
-const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const dieHtml = (v, s, cls = '') => `<div class="die d${s} ${cls}"><span>${v}</span></div>`;
-const dieCls = (v, s) => (v === s ? 'max' : v === 1 ? 'min' : '');
-
-$('roll').addEventListener('click', () => {
-  const g = groups(); if (!g.length) return;
-  const mod = state.mod, n = notation();
-  const rolls = g.map(([s, c]) => ({ s, v: Array.from({ length: c }, () => rnd(s)) }));
-  const total = rolls.reduce((a, r) => a + r.v.reduce((x, y) => x + y, 0), 0) + mod;
-  const maxTotal = g.reduce((a, [s, c]) => a + s * c, 0) + mod;
-  const minTotal = diceCount() + mod;
-
-  // Doğal 20/1: sette tek bir d20 varsa
-  let tag = null;
-  const d20 = rolls.find(r => r.s === 20);
-  if (d20 && d20.v.length === 1) {
-    if (d20.v[0] === 20) tag = ['★ DOĞAL 20 ★', 'good'];
-    else if (d20.v[0] === 1) tag = ['✖ DOĞAL 1 ✖', 'bad'];
-  }
-
-  const panel = $('result'), big = $('total'), btn = $('roll');
-  btn.disabled = true;
-  panel.classList.remove('landed', 'crit-good', 'crit-bad');
-  panel.classList.add('rolling');
-  $('banner').hidden = true;
-  $('breakdown').textContent = '...';
-  $('res-label').textContent = n;
-  vibrate([25, 40, 25, 40, 25]);
-  const all = rolls.flatMap(r => r.v.map(() => r.s));
-  const iv = setInterval(() => {
-    big.textContent = minTotal + rnd(maxTotal - minTotal + 1) - 1;
-    $('dice').innerHTML = all.map(s => dieHtml(rnd(s), s, 'spin')).join('');
-  }, 60);
-
-  setTimeout(() => {
-    clearInterval(iv);
-    panel.classList.remove('rolling'); void panel.offsetWidth; panel.classList.add('landed');
-    btn.disabled = false;
-    big.textContent = total;
-    $('dice').innerHTML = rolls.map(r => r.v.map(v => dieHtml(v, r.s, dieCls(v, r.s))).join('')).join('<i class="sep"></i>');
-    const parts = rolls.map(r => r.v.length > 1 ? '(' + r.v.join('+') + ')' : String(r.v[0]));
-    const single = rolls.length === 1 && rolls[0].v.length === 1 && !mod;
-    $('breakdown').textContent = single ? '' : parts.join(' + ') + fmtMod(mod) + ' = ' + total;
-    if (tag) {
-      const b = $('banner'); b.hidden = false; b.textContent = tag[0]; b.className = 'banner ' + tag[1];
-      panel.classList.add(tag[1] === 'good' ? 'crit-good' : 'crit-bad');
-      vibrate(tag[1] === 'good' ? [80, 50, 160] : [300]);
-    } else vibrate(40);
-
-    state.history.unshift({ n, total, rolls, mod, tag, time: Date.now() });
-    state.history = state.history.slice(0, 10);
-    save();
-  }, reduced ? 150 : 650);
-});
-
-const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-function renderHistory() {
-  const h = state.history.map(e => e.rolls ? e : e.dice ? { ...e, rolls: [{ s: e.sides, v: e.dice }] } : null).filter(Boolean);
-  $('hist-empty').hidden = h.length > 0;
-  $('history').innerHTML = h.map(e => {
-    const t = new Date(e.time).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-    const tag = e.tag ? `<span class="h-tags"><span class="h-tag ${e.tag[1]}">${esc(e.tag[0])}</span></span>` : '';
-    const detail = e.rolls.map(r => `<span class="h-grp">d${r.s}: ${r.v.join(' · ')}</span>`).join('');
-    return `<li class="${e.tag ? 'crit-' + e.tag[1] : ''}">
-      <span class="h-type">${esc(e.n)} · ${t}</span>
-      <span class="h-total">${e.total}</span>
-      <span class="h-detail">${detail}</span>${tag}</li>`;
-  }).join('');
+function statValue(){const el=$('roll-stat');if(el)return number(state.character.stats?.[el.value]);if(mode==='attack')return number(state.character.stats?.[$('attack-kind')?.value==='melee'?'DEX':'REF']);return 0;}
+function skillValue(){return number(state.character.skills?.[$('roll-skill')?.value]);}
+function renderCharacter(){
+ $('profile-name').textContent=state.character.name||'AYARLANMADI';$('char-name').value=state.character.name||'';
+ $('stat-fields').innerHTML=STATS.map(s=>'<label>'+s+'<input type="number" min="0" max="99" step="1" data-stat="'+s+'" value="'+number(state.character.stats?.[s])+'"></label>').join('');
+ $('skill-fields').innerHTML=skillOptions().map(s=>'<label>'+safe(s)+'<input type="number" min="0" max="99" step="1" data-skill="'+safe(s)+'" value="'+number(state.character.skills?.[s])+'"></label>').join('');
 }
-// İki dokunuşla onay (tarayıcı confirm() yerine)
-let clearArmed = null;
-$('clear-hist').addEventListener('click', () => {
-  const b = $('clear-hist');
-  if (!state.history.length) return;
-  if (!clearArmed) {
-    b.textContent = 'EMİN MİSİN?'; b.classList.add('armed'); vibrate(20);
-    clearArmed = setTimeout(() => { b.textContent = 'TEMİZLE'; b.classList.remove('armed'); clearArmed = null; }, 2500);
-    return;
-  }
-  clearTimeout(clearArmed); clearArmed = null;
-  b.textContent = 'TEMİZLE'; b.classList.remove('armed');
-  state.history = []; save(); renderHistory();
-});
-
-renderControls();
-renderHistory();
-
-if ('serviceWorker' in navigator && location.protocol !== 'file:') {
-  addEventListener('load', () => { try { navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {} });
+function renderWeapons(){
+ $('weapon-list').innerHTML=state.weapons.length?state.weapons.map((w,i)=>'<article class="weapon"><div><b>'+safe(w.name)+'</b><small>'+safe(w.type||'SİLAH')+' · '+w.dice+'d6</small><small>MERMİ '+w.loaded+'/'+w.capacity+' · YEDEK '+w.reserve+'</small></div><div class="weapon-actions"><button data-action="damage" data-index="'+i+'">HASAR AT</button><button data-action="fire" data-index="'+i+'">MERMİ HARCA −1</button><button data-action="reload" data-index="'+i+'">DOLDUR</button><button data-action="edit" data-index="'+i+'">DÜZENLE</button><button data-action="delete" data-index="'+i+'">×</button></div></article>').join(''):'<p class="muted">Henüz silah eklenmedi.</p>';
 }
+function renderHistory(){
+ $('history-empty').hidden=state.history.length>0;
+ $('history').innerHTML=state.history.slice(0,10).map(h=>'<li><span>'+safe(h.label)+'</span><b>'+h.total+'</b><small>'+safe(h.detail)+'</small></li>').join('');
+}
+function setMode(next){mode=next;document.querySelectorAll('.mode').forEach(b=>b.classList.toggle('active',b.dataset.mode===mode));renderFields();}
+function roll(){
+ let base=0,label=modes[mode][0],notation='1d10',dice=[],detail='',weapon=null;
+ if(mode==='skill'||mode==='attack'){
+  if(mode==='attack'){
+   const kind=$('attack-kind')?.value||'ranged',skill=$('roll-skill')?.value||'';
+   const allowed=kind==='melee'?MELEE:RANGED;
+   if(!allowed.includes(skill)){alert('Seçilen saldırı türü için uygun skill seç.');return;}
+   base=statValue()+skillValue();label='Attack · '+skill;detail=(kind==='melee'?'DEX':'REF')+' '+statValue()+' + '+skill+' '+skillValue();
+   weapon=selectedWeapon();
+   if(kind==='ranged'&&weapon&&weapon.loaded<1){alert('Seçili silahın şarjörü boş.');return;}
+  }else{base=statValue()+skillValue();label='Skill Check · '+($('roll-skill')?.value||'Skill seçilmedi');detail=($('roll-stat')?.value||'STAT')+' '+statValue()+' + '+($('roll-skill')?.value||'Skill')+' '+skillValue();}
+  dice=[rnd(10)];notation='1d10';detail+=' + d10 '+dice[0];
+ }else if(mode==='initiative'){base=number(state.character.stats?.REF);dice=[rnd(10)];notation='1d10';detail='REF '+base+' + d10 '+dice[0];}
+ else{weapon=selectedWeapon();if(!weapon){alert('Önce silah envanterine bir silah ekle.');return;}const count=number(weapon.dice,1,20);dice=Array.from({length:count},()=>rnd(6));notation=count+'d6';label='Damage · '+weapon.name;detail=notation+' → ['+dice.join(', ')+']';}
+ const total=base+dice.reduce((a,b)=>a+b,0)+state.bonus;
+ detail+=' + BONUS '+(state.bonus>=0?'+':'')+state.bonus+' = '+total;
+ if(mode==='attack'&&$('attack-kind')?.value==='ranged'&&weapon){weapon.loaded--;save();renderWeapons();}
+ $('total').textContent=total;$('roll-notation').textContent=notation;$('dice-results').innerHTML=dice.map(v=>'<span class="die">'+v+'</span>').join('');$('breakdown').textContent=detail;
+ state.history.unshift({label,total,detail,time:Date.now(),dice,mode});state.history=state.history.slice(0,10);save();renderHistory();
+}
+document.querySelectorAll('.mode').forEach(b=>b.addEventListener('click',()=>setMode(b.dataset.mode)));
+$('roll-fields').addEventListener('change',e=>{
+ if(e.target.id==='attack-kind'){
+  const melee=e.target.value==='melee',stats=state.character.stats||{};
+  $('attack-stat-label').textContent=melee?'DEX':'REF';$('attack-stat-value').textContent=number(stats[melee?'DEX':'REF']);
+  const skills=melee?MELEE:RANGED,previous=$('roll-skill').value;
+  $('roll-skill').innerHTML=selectOptions(skills,skills.includes(previous)?previous:skills[0]);
+  $('attack-weapon').disabled=melee;
+ }
+});
+document.querySelectorAll('[data-bonus]').forEach(b=>b.addEventListener('click',()=>{state.bonus=number(state.bonus+Number(b.dataset.bonus),-99,99);save();renderFields();}));
+$('bonus-reset').addEventListener('click',()=>{state.bonus=0;save();renderFields();});
+$('roll-button').addEventListener('click',roll);
+document.querySelectorAll('.nav').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.nav').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.view').forEach(x=>x.classList.toggle('active',x.id===b.dataset.view+'-view'));}));
+$('profile-open').addEventListener('click',()=>document.querySelector('[data-view="character"]').click());
+$('save-character').addEventListener('click',()=>{state.character.name=$('char-name').value.trim().slice(0,60);document.querySelectorAll('[data-stat]').forEach(i=>state.character.stats[i.dataset.stat]=number(i.value));document.querySelectorAll('[data-skill]').forEach(i=>state.character.skills[i.dataset.skill]=number(i.value));save();renderAll();});
+function openEditor(i=-1){editingWeapon=i;const w=i>=0?state.weapons[i]:{name:'',dice:1,capacity:10,loaded:10,reserve:20,type:''};$('weapon-editor').classList.remove('hidden');$('weapon-name').value=w.name;$('weapon-dice').value=w.dice;$('weapon-cap').value=w.capacity;$('weapon-loaded').value=w.loaded;$('weapon-reserve').value=w.reserve;$('weapon-type').value=w.type||'';}
+$('add-weapon').addEventListener('click',()=>openEditor());
+$('cancel-weapon').addEventListener('click',()=>$('weapon-editor').classList.add('hidden'));
+$('save-weapon').addEventListener('click',()=>{const capacity=number($('weapon-cap').value,0,999),w={name:$('weapon-name').value.trim().slice(0,60),dice:number($('weapon-dice').value,1,20),capacity,loaded:Math.min(capacity,number($('weapon-loaded').value,0,999)),reserve:number($('weapon-reserve').value,0,9999),type:$('weapon-type').value.trim().slice(0,40)};if(!w.name){alert('Silah adı gerekli.');return;}if(editingWeapon<0)state.weapons.push(w);else state.weapons[editingWeapon]=w;save();renderWeapons();renderFields();$('weapon-editor').classList.add('hidden');});
+$('weapon-list').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=Number(b.dataset.index),w=state.weapons[i];if(!w)return;switch(b.dataset.action){case'fire':if(w.loaded>0){w.loaded--;save();renderWeapons();}else alert('Şarjör boş.');break;case'damage':setMode('damage');document.querySelector('[data-view="dice"]').click();$('roll-weapon').value=String(i);break;case'reload':{const n=Math.min(w.capacity-w.loaded,w.reserve);w.loaded+=n;w.reserve-=n;save();renderWeapons();break;}case'edit':openEditor(i);break;case'delete':if(confirm(w.name+' silinsin mi?')){state.weapons.splice(i,1);save();renderWeapons();renderFields();}break;}});
+$('clear-history').addEventListener('click',()=>{state.history=[];save();renderHistory();});
+$('reset-app').addEventListener('click',()=>{if(confirm('Bu modülün karakter, silah ve zar geçmişi verileri silinsin mi?')){localStorage.removeItem(STORAGE_KEY);state=blank();renderAll();}});
+function renderAll(){renderCharacter();renderWeapons();renderFields();renderHistory();}
+renderAll();
+if('serviceWorker'in navigator&&location.protocol!=='file:'){addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));}

@@ -1,76 +1,39 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="tr">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<meta name="theme-color" content="#07070d">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="ZAR//NET">
-<title>ZAR//NET</title>
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icons/icon-192.png">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<link rel="stylesheet" href="style.css">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#08080d"><meta name="apple-mobile-web-app-capable" content="yes">
+<title>ZAR//NET 2.0 — CONSTANT CITY 2045</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div class="scanlines" aria-hidden="true"></div>
-
-<header class="top">
-  <h1 class="glitch" data-text="ZAR//NET">ZAR//NET</h1>
-  <span class="tag">DICE_DAEMON v2.0</span>
-</header>
-
+<div class="scanlines"></div>
+<header><div class="brand"><small>CONSTANT CITY · 2045</small><h1>ZAR//<b>NET</b></h1><span>CONSTANT CITY 2045 · RED SYSTEM</span></div><button id="profile-open" class="profile">KARAKTER <strong id="profile-name">AYARLANMADI</strong></button></header>
 <main>
-  <section id="tab-roll" class="tab active">
-    <div class="result" id="result">
-      <div class="label" id="res-label">HAZIR</div>
-      <div class="big" id="total">--</div>
-      <div class="dice" id="dice"></div>
-      <div class="breakdown" id="breakdown">Zarını seç, AT'a bas.</div>
-      <div class="banner" id="banner" hidden></div>
-    </div>
-
-    <div class="ctl-label hint">ZARA DOKUN → EKLE</div>
-    <div class="types" id="types">
-      <button data-s="4">d4</button><button data-s="6">d6</button><button data-s="8">d8</button>
-      <button data-s="10">d10</button><button data-s="12">d12</button><button data-s="20">d20</button>
-      <button data-s="100">d100</button>
-    </div>
-
-    <div class="pool">
-      <div class="pool-chips" id="pool"></div>
-      <button class="reset" id="reset" aria-label="Seti sıfırla">SIFIRLA</button>
-    </div>
-
-    <div class="control bonus-row">
-      <div class="ctl-label">+ SAYI <small>(bonus)</small></div>
-      <div class="stepper sm">
-        <button class="step" data-target="mod" data-delta="-1" aria-label="Bonus azalt">−</button>
-        <output id="mod-val">0</output>
-        <button class="step" data-target="mod" data-delta="1" aria-label="Bonus artır">+</button>
-      </div>
-    </div>
-
-    <button class="roll" id="roll">AT <span id="roll-label">1d20</span></button>
-  </section>
-
-  <section id="tab-hist" class="tab">
-    <div class="hist-head">
-      <div class="label">SON 10 ATIŞ</div>
-      <button class="clear" id="clear-hist">TEMİZLE</button>
-    </div>
-    <ol class="history" id="history"></ol>
-    <p class="empty" id="hist-empty">Henüz atış yok, choom.</p>
-  </section>
+<section id="dice-view" class="view active">
+<div class="mode-grid">
+<button class="mode active" data-mode="skill">✣ <span>SKILL CHECK</span></button>
+<button class="mode" data-mode="attack">⌖ <span>ATTACK</span></button>
+<button class="mode" data-mode="initiative">ϟ <span>INITIATIVE</span></button>
+<button class="mode" data-mode="damage">✹ <span>DAMAGE</span></button>
+</div>
+<section class="panel">
+<div class="panel-title"><span id="mode-title">SKILL CHECK</span><small id="mode-hint">STAT + SKILL + d10</small></div>
+<div id="roll-fields" class="fields"></div>
+<div class="bonus"><label>BONUS</label><div class="stepper"><button data-bonus="-1" aria-label="Bonus azalt">−</button><output id="bonus-value">0</output><button data-bonus="1" aria-label="Bonus artır">+</button></div><button id="bonus-reset" class="quiet">BONUSU SIFIRLA</button></div>
+<button id="roll-button" class="roll">ZARI AT <span id="roll-notation">1d10</span></button>
+<div class="result"><small>SONUÇ</small><strong id="total">—</strong><div id="dice-results"></div><p id="breakdown">Atışını seç ve zarını at.</p></div>
+</section>
+<section class="panel history-panel"><div class="panel-title">SON ATIŞLAR <button id="clear-history" class="quiet">TEMİZLE</button></div><ol id="history"></ol><p id="history-empty">Henüz atış yok.</p></section>
+</section>
+<section id="character-view" class="view">
+<div class="panel"><div class="panel-title">KARAKTER KAYDI</div><label>Karakter adı<input id="char-name" placeholder="Karakter adı"></label><div id="stat-fields" class="stat-grid"></div><div class="panel-title sub">SKILL DEĞERLERİ</div><div id="skill-fields"></div><button id="save-character" class="roll small">KARAKTERİ KAYDET</button></div>
+</section>
+<section id="weapons-view" class="view">
+<div class="panel"><div class="panel-title">SİLAH ENVANTERİ <button id="add-weapon" class="quiet">+ SİLAH EKLE</button></div><div id="weapon-list"></div><div id="weapon-editor" class="editor hidden"><div class="panel-title">SİLAH KAYDI</div><label>Silah adı<input id="weapon-name" placeholder="Silah adı"></label><div class="two"><label>Hasar zarı<input id="weapon-dice" type="number" min="1" max="20" value="2"></label><label>Şarjör kapasitesi<input id="weapon-cap" type="number" min="0" max="999" value="10"></label></div><div class="two"><label>Şarjördeki mermi<input id="weapon-loaded" type="number" min="0" value="10"></label><label>Yedek mühimmat<input id="weapon-reserve" type="number" min="0" value="20"></label></div><label>Not / tür<input id="weapon-type" placeholder="Tabanca, tüfek..."></label><div class="two"><button id="save-weapon" class="roll small">KAYDET</button><button id="cancel-weapon" class="quiet">VAZGEÇ</button></div></div></div>
+</section>
+<section id="settings-view" class="view"><div class="panel"><div class="panel-title">AYARLAR</div><p>Karakter, silah, bonus ve zar geçmişi bu cihazda saklanır.</p><button id="reset-app" class="quiet danger">BU CİHAZDAKİ VERİLERİ SIFIRLA</button></div></section>
 </main>
-
-<nav class="tabs">
-  <button data-tab="tab-roll" class="active">ZARLAR</button>
-  <button data-tab="tab-hist">GEÇMİŞ</button>
-</nav>
-
+<nav><button class="nav active" data-view="dice">ZAR</button><button class="nav" data-view="character">KARAKTER</button><button class="nav" data-view="weapons">SİLAHLAR</button><button class="nav" data-view="settings">AYARLAR</button></nav>
 <script src="app.js"></script>
-</body>
-</html>
+</body></html>
