@@ -129,7 +129,7 @@ test('Akbaba preset loads screenshot stats and skills without losing the previou
  dom.window.close();
 });
 
-test('Akbaba preset includes shotgun, rifle, knife and Very Heavy Pistol ammunition and restores prior weapons',()=>{
+test('Akbaba preset includes shotgun, rifle and knife and restores prior weapons',()=>{
  const {dom,$}=boot();
  $('char-name').value='Existing Character';
  $('save-character').click();
@@ -137,7 +137,7 @@ test('Akbaba preset includes shotgun, rifle, knife and Very Heavy Pistol ammunit
  $('add-weapon').click();$('save-weapon').click();
  $('akbaba-profile').click();
  const weapons=[...dom.window.document.querySelectorAll('.weapon')];
- assert.equal(weapons.length,4);
+ assert.equal(weapons.length,3);
  assert.match(weapons[0].textContent,/Shotgun/);
  assert.match(weapons[0].textContent,/7\/7/);
  assert.match(weapons[1].textContent,/Rifle/);
