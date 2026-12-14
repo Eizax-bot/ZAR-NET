@@ -33,3 +33,5 @@ jobs:
           exit 1
       - name: Run ZAR//NET browser tests
         run: node tests/smoke.cjs
+      - name: Run Constant City RED mobile browser test
+        run: node cyberpunk-red/tests/browser-smoke.cjs
