@@ -28,7 +28,7 @@ const assert = require('node:assert/strict');
   await page.locator('#save-weapon').click();
   await page.locator('[data-view="dice"]').click();
   await page.locator('[data-mode="skill"]').click();
-  await page.locator('#roll-stat').selectOption('INT');
+  await page.locator('#roll-stat').selectOption('DEX');
   await page.locator('#roll-skill').selectOption('Athletics');
   await page.locator('#roll-button').click();
   assert.ok(Number(await page.locator('#total').textContent())>=11);

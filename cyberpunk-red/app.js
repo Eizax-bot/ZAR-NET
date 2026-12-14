@@ -5,6 +5,17 @@ function rnd(n){const a=new Uint32Array(1),lim=Math.floor(0x100000000/n)*n;do cr
 const STORAGE_KEY='constant-city-red-dice-v1';
 const STATS=['INT','REF','DEX','TECH','COOL','WILL','LUCK','MOVE','BODY','EMP'];
 const SKILL_NAMES=['Accounting','Acting','Air Vehicle Tech','Animal Handling','Archery','Athletics','Autofire','Basic Tech','Brawling','Bribery','Bureaucracy','Business','Composition','Conceal/Reveal Object','Concentration','Conversation','Contortionist','Criminology','Cryptography','Cybertech','Dance','Deduction','Demolitions','Drive Land Vehicle','Education','Electronics/Security Tech','Endurance','Evasion','First Aid','Forgery','Gamble','Handgun','Heavy Weapons','Human Perception','Interrogation','Language','Land Vehicle Tech','Library Search','Lip Reading','Local Expert','Martial Arts','Melee Weapon','Paint/Draw/Sculpt','Paramedic','Perception','Persuasion','Personal Grooming','Photography/Film','Pick Lock','Pick Pocket','Pilot Air Vehicle','Pilot Sea Vehicle','Play Instrument','Resist Torture/Drugs','Riding','Science','Sea Vehicle Tech','Shoulder Arms','Stealth','Streetwise','Tactics','Tracking','Trading','Wardrobe & Style','Weaponstech','Wilderness Survival'];
+// Corebook pp. 82–84: each Skill is paired with its printed STAT.
+const SKILL_STATS={
+ 'Accounting':'INT','Animal Handling':'INT','Bureaucracy':'INT','Business':'INT','Composition':'INT','Criminology':'INT','Cryptography':'INT','Deduction':'INT','Education':'INT','Gamble':'INT','Language':'INT','Library Search':'INT','Local Expert':'INT','Science':'INT','Tactics':'INT','Wilderness Survival':'INT','Conceal/Reveal Object':'INT','Lip Reading':'INT','Perception':'INT','Tracking':'INT',
+ 'Athletics':'DEX','Contortionist':'DEX','Dance':'DEX','Brawling':'DEX','Evasion':'DEX','Martial Arts':'DEX','Melee Weapon':'DEX','Stealth':'DEX',
+ 'Concentration':'WILL','Endurance':'WILL','Resist Torture/Drugs':'WILL',
+ 'Drive Land Vehicle':'REF','Pilot Air Vehicle':'REF','Pilot Sea Vehicle':'REF','Riding':'REF','Archery':'REF','Autofire':'REF','Handgun':'REF','Heavy Weapons':'REF','Shoulder Arms':'REF',
+ 'Acting':'COOL','Wardrobe & Style':'COOL','Bribery':'COOL','Interrogation':'COOL','Persuasion':'COOL','Personal Grooming':'COOL','Streetwise':'COOL','Trading':'COOL',
+ 'Play Instrument':'TECH','Air Vehicle Tech':'TECH','Basic Tech':'TECH','Cybertech':'TECH','Demolitions':'TECH','Electronics/Security Tech':'TECH','First Aid':'TECH','Forgery':'TECH','Land Vehicle Tech':'TECH','Paint/Draw/Sculpt':'TECH','Paramedic':'TECH','Pick Pocket':'TECH','Sea Vehicle Tech':'TECH','Weaponstech':'TECH','Photography/Film':'TECH','Pick Lock':'TECH',
+ 'Conversation':'EMP','Human Perception':'EMP'
+};
+const skillOptionsForStat=stat=>SKILL_NAMES.filter(name=>SKILL_STATS[name]===stat).sort((a,b)=>a.localeCompare(b));
 const RANGED=['Archery','Autofire','Handgun','Heavy Weapons','Shoulder Arms'];
 const MELEE=['Melee Weapon','Brawling','Martial Arts'];
 const blank=()=>({character:{name:'',stats:Object.fromEntries(STATS.map(s=>[s,0])),skills:{}},weapons:[],bonus:0,history:[]});
@@ -31,7 +42,7 @@ function selectedWeapon(){const el=$('roll-weapon')||$('attack-weapon');if(!el||
 function renderFields(){
  $('mode-title').textContent=modes[mode][0];$('mode-hint').textContent=modes[mode][1];
  const stats=state.character.stats||{};
- if(mode==='skill')$('roll-fields').innerHTML='<label>STAT<select id="roll-stat">'+selectOptions(STATS,'INT')+'</select></label><label>SKILL<select id="roll-skill">'+selectOptions(skillOptions(),'')+'</select></label>';
+ if(mode==='skill')$('roll-fields').innerHTML='<label>STAT<select id="roll-stat">'+selectOptions(STATS,'INT')+'</select></label><label>SKILL<select id="roll-skill">'+selectOptions(skillOptionsForStat("INT"),skillOptionsForStat("INT")[0])+'</select></label>';
  else if(mode==='attack')$('roll-fields').innerHTML='<label>SALDIRI TÜRÜ<select id="attack-kind"><option value="ranged">MENZİLLİ</option><option value="melee">YAKIN DÖVÜŞ</option></select></label><div class="fixed-stat"><span id="attack-stat-label">REF</span><strong id="attack-stat-value">'+number(stats.REF)+'</strong></div><label>SKILL<select id="roll-skill">'+selectOptions(RANGED,'Handgun')+'</select></label><label>SİLAH / MERMİ<select id="attack-weapon"><option value="">MÜHİMMAT TAKİBİ YOK</option>'+selectOptions(state.weapons.map((w,i)=>String(i)+'|'+w.name),'')+'</select></label>';
  else if(mode==='initiative')$('roll-fields').innerHTML='<div class="fixed-stat"><span>REF</span><strong>'+number(stats.REF)+'</strong></div>';
  else $('roll-fields').innerHTML='<label>SİLAH<select id="roll-weapon">'+selectOptions(state.weapons.map((w,i)=>String(i)+'|'+w.name),state.weapons.length?'0':'')+'</select></label>';
@@ -63,7 +74,7 @@ function roll(){
    base=statValue()+skillValue();label='Attack · '+skill;detail=(kind==='melee'?'DEX':'REF')+' '+statValue()+' + '+skill+' '+skillValue();
    weapon=selectedWeapon();
    if(kind==='ranged'&&weapon&&weapon.loaded<1){alert('Seçili silahın şarjörü boş.');return;}
-  }else{base=statValue()+skillValue();label='Skill Check · '+($('roll-skill')?.value||'Skill seçilmedi');detail=($('roll-stat')?.value||'STAT')+' '+statValue()+' + '+($('roll-skill')?.value||'Skill')+' '+skillValue();}
+  }else{const stat=$('roll-stat')?.value||'INT',skill=$('roll-skill')?.value||'';if(SKILL_STATS[skill]!==stat){alert('Seçilen STAT için uygun bir skill seç.');return;}base=statValue()+skillValue();label='Skill Check · '+skill;detail=stat+' '+statValue()+' + '+skill+' '+skillValue();}
   dice=[rnd(10)];notation='1d10';detail+=' + d10 '+dice[0];
  }else if(mode==='initiative'){base=number(state.character.stats?.REF);dice=[rnd(10)];notation='1d10';detail='REF '+base+' + d10 '+dice[0];}
  else{weapon=selectedWeapon();if(!weapon){alert('Önce silah envanterine bir silah ekle.');return;}const count=number(weapon.dice,1,20);dice=Array.from({length:count},()=>rnd(6));notation=count+'d6';label='Damage · '+weapon.name;detail=notation+' → ['+dice.join(', ')+']';}
@@ -75,6 +86,10 @@ function roll(){
 }
 document.querySelectorAll('.mode').forEach(b=>b.addEventListener('click',()=>setMode(b.dataset.mode)));
 $('roll-fields').addEventListener('change',e=>{
+ if(e.target.id==='roll-stat'){
+  const skills=skillOptionsForStat(e.target.value);
+  $('roll-skill').innerHTML=selectOptions(skills,skills[0]||'');
+ }
  if(e.target.id==='attack-kind'){
   const melee=e.target.value==='melee',stats=state.character.stats||{};
   $('attack-stat-label').textContent=melee?'DEX':'REF';$('attack-stat-value').textContent=number(stats[melee?'DEX':'REF']);
