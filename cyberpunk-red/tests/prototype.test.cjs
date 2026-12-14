@@ -36,7 +36,7 @@ test('character STAT and skill values feed skill and initiative rolls',()=>{
  const {dom,w,$}=boot();$('char-name').value='Test Runner';
  $('stat-fields').querySelector('[data-stat="REF"]').value='8';$('stat-fields').querySelector('[data-stat="INT"]').value='6';
  $('skill-fields').querySelector('[data-skill="Athletics"]').value='4';$('save-character').click();
- w.document.querySelector('[data-mode="skill"]').click();$('roll-stat').value='INT';$('roll-skill').value='Athletics';$('roll-button').click();
+ w.document.querySelector('[data-mode="skill"]').click();$('roll-stat').value='DEX';$('roll-stat').dispatchEvent(new w.Event('change',{bubbles:true}));$('roll-skill').value='Athletics';$('roll-button').click();
  const skillTotal=Number($('total').textContent);assert.ok(skillTotal>=11&&skillTotal<=20);
  w.document.querySelector('[data-mode="initiative"]').click();$('roll-button').click();
  const init=Number($('total').textContent);assert.ok(init>=9&&init<=18);
@@ -78,6 +78,29 @@ test('weapon dice are clamped to the supported 1–20 range and notation matches
  w.document.querySelector('[data-view="dice"]').click();w.document.querySelector('[data-mode="damage"]').click();$('roll-button').click();
  assert.equal($('dice-results').querySelectorAll('.die').length,20);assert.equal($('roll-notation').textContent,'20d6');dom.window.close();
 });
+
+test('Skill Check filters skills by the Corebook STAT mapping and changes the list safely',()=>{
+ const {dom,w,$}=boot();
+ const options=()=>[...$('roll-skill').options].map(o=>o.value);
+ assert.ok(options().includes('Accounting'));
+ assert.ok(!options().includes('Athletics'));
+ $('roll-stat').value='DEX';$('roll-stat').dispatchEvent(new w.Event('change',{bubbles:true}));
+ assert.ok(options().includes('Athletics'));assert.ok(options().includes('Evasion'));assert.ok(options().includes('Brawling'));
+ assert.ok(!options().includes('Accounting'));assert.ok(!options().includes('Handgun'));
+ $('roll-stat').value='TECH';$('roll-stat').dispatchEvent(new w.Event('change',{bubbles:true}));
+ assert.ok(options().includes('First Aid'));assert.ok(options().includes('Cybertech'));assert.ok(!options().includes('Athletics'));
+ $('roll-stat').value='EMP';$('roll-stat').dispatchEvent(new w.Event('change',{bubbles:true}));
+ assert.deepEqual(options(),['Conversation','Human Perception']);
+ dom.window.close();
+});
+test('Skill Check rejects a mismatched STAT and Skill even if the DOM is tampered with',()=>{
+ const {dom,w,$}=boot();let alerts=0;w.alert=()=>{alerts++;};
+ $('roll-stat').value='INT';$('roll-skill').innerHTML='<option value="Athletics" selected>Athletics</option>';
+ $('roll-button').click();
+ assert.equal(alerts,1);assert.equal($('history').children.length,0);
+ dom.window.close();
+});
+
 test('malformed stored state safely falls back to a blank character',()=>{
  const {dom,$}=boot('{not-json');assert.equal($('profile-name').textContent,'AYARLANMADI');assert.equal($('bonus-value').textContent,'0');dom.window.close();
 });
