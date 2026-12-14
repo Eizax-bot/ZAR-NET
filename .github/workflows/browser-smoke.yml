@@ -1,21 +1,17 @@
 name: Browser smoke tests
 on:
   push:
-    branches: [dev/constant-city]
+    branches: [dev/constant-city, feat/zar-net-2-root-red]
   workflow_dispatch:
-
 permissions:
   contents: read
-
 jobs:
   chromium:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - name: Checkout ZAR//NET
-        uses: actions/checkout@v4
-      - name: Set up Node
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
           node-version: 22
       - name: Install browser test runner
@@ -31,16 +27,15 @@ jobs:
           done
           cat /tmp/browser-http.log
           exit 1
-      - name: Run ZAR//NET browser tests
-        run: node tests/smoke.cjs
-      - name: Run Constant City RED mobile browser test
+      - name: Run ZAR//NET 2.0 root browser tests
         run: |
           mkdir -p artifacts
-          node cyberpunk-red/tests/browser-smoke.cjs
-      - name: Upload Constant City mobile screenshots
+          node tests/smoke.cjs
+      - name: Run legacy RED prototype browser tests
+        run: node cyberpunk-red/tests/browser-smoke.cjs
+      - uses: actions/upload-artifact@v4
         if: always()
-        uses: actions/upload-artifact@v4
         with:
-          name: constant-city-mobile-preview
+          name: zar-net-2-mobile-preview
           path: artifacts/*.png
           if-no-files-found: warn
