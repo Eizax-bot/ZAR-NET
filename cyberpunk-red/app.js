@@ -27,12 +27,12 @@ function safe(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&
 const modes={skill:['SKILL CHECK','STAT + SKILL + d10'],attack:['ATTACK ROLL','STAT + SKILL + d10'],initiative:['INITIATIVE','REF + d10'],damage:['DAMAGE ROLL','SİLAH HASAR ZARI']};
 function skillOptions(){return [...new Set([...SKILL_NAMES,...Object.keys(state.character.skills||{})])].sort((a,b)=>a.localeCompare(b));}
 function selectOptions(items,selected){return items.map(v=>'<option value="'+safe(v)+'" '+(String(v)===String(selected)?'selected':'')+'>'+safe(v)+'</option>').join('');}
-function selectedWeapon(){const el=$('roll-weapon')||$('attack-weapon');if(!el||el.value==='')return null;const i=Number(el.value);return Number.isInteger(i)?state.weapons[i]||null:null;}
+function selectedWeapon(){const el=$('roll-weapon')||$('attack-weapon');if(!el||el.value==='')return null;const i=Number(String(el.value).split('|')[0]);return Number.isInteger(i)?state.weapons[i]||null:null;}
 function renderFields(){
  $('mode-title').textContent=modes[mode][0];$('mode-hint').textContent=modes[mode][1];
  const stats=state.character.stats||{};
  if(mode==='skill')$('roll-fields').innerHTML='<label>STAT<select id="roll-stat">'+selectOptions(STATS,'INT')+'</select></label><label>SKILL<select id="roll-skill">'+selectOptions(skillOptions(),'')+'</select></label>';
- else if(mode==='attack')$('roll-fields').innerHTML='<label>SALDIRI TÜRÜ<select id="attack-kind"><option value="ranged">MENZİLLİ</option><option value="melee">YAKIN DÖVÜŞ</option></select></label><div class="fixed-stat"><span id="attack-stat-label">REF</span><strong id="attack-stat-value">'+number(stats.REF)+'</strong></div><label>SKILL<select id="roll-skill">'+selectOptions(RANGED,'Handgun')+'</select></label><label>SİLAH / MERMİ<select id="attack-weapon"><option value="">MÜHİMMAT TAKİBİ YOK</option>'+selectOptions(state.weapons.map((w,i)=>String(i)+' · '+w.name).map((v,i)=>String(i)+'|'+v),'')+'</select></label>';
+ else if(mode==='attack')$('roll-fields').innerHTML='<label>SALDIRI TÜRÜ<select id="attack-kind"><option value="ranged">MENZİLLİ</option><option value="melee">YAKIN DÖVÜŞ</option></select></label><div class="fixed-stat"><span id="attack-stat-label">REF</span><strong id="attack-stat-value">'+number(stats.REF)+'</strong></div><label>SKILL<select id="roll-skill">'+selectOptions(RANGED,'Handgun')+'</select></label><label>SİLAH / MERMİ<select id="attack-weapon"><option value="">MÜHİMMAT TAKİBİ YOK</option>'+selectOptions(state.weapons.map((w,i)=>String(i)+'|'+w.name),'')+'</select></label>';
  else if(mode==='initiative')$('roll-fields').innerHTML='<div class="fixed-stat"><span>REF</span><strong>'+number(stats.REF)+'</strong></div>';
  else $('roll-fields').innerHTML='<label>SİLAH<select id="roll-weapon">'+selectOptions(state.weapons.map((w,i)=>String(i)+'|'+w.name),state.weapons.length?'0':'')+'</select></label>';
  $('bonus-value').textContent=(state.bonus>0?'+':'')+state.bonus;
