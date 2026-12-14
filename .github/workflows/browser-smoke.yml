@@ -1,7 +1,7 @@
 name: Browser smoke tests
 on:
   push:
-    branches: [dev/constant-city, feat/zar-net-2-root-red]
+    branches: [dev/constant-city, feat/skill-stat-filter]
   workflow_dispatch:
 permissions:
   contents: read
