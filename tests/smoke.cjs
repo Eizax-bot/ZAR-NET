@@ -20,7 +20,7 @@ const assert = require('node:assert/strict');
     assert.equal((await page.locator('#mod-val').textContent()).trim(), '+1', 'Bonus artırılmalı');
 
     await page.locator('#roll').click();
-    await page.waitForFunction(() => /^-?\\d+$/.test(document.getElementById('total').textContent.trim()), null, { timeout: 6000 });
+    await page.waitForFunction(() => /^-?\d+$/.test(document.getElementById('total').textContent.trim()), null, { timeout: 6000 });
     const total = Number((await page.locator('#total').textContent()).trim());
     assert.ok(Number.isFinite(total), 'Zar sonucu sayısal olmalı');
 
