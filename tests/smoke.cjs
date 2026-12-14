@@ -1,61 +1,62 @@
 const { chromium } = require('playwright');
 const assert = require('node:assert/strict');
-
 (async () => {
-  const browser = await chromium.launch({ headless: true });
-  const context = await browser.newContext({ serviceWorkers: 'block' });
-  const page = await context.newPage();
-  const errors = [];
-  page.on('pageerror', error => errors.push(error.message));
-
-  try {
-    const base = process.env.BASE_URL || 'http://127.0.0.1:4173';
-    const response = await page.goto(base + '/', { waitUntil: 'networkidle' });
-    assert.equal(response.status(), 200, 'ZAR//NET ana sayfası HTTP 200 dönmeli');
-    assert.equal(await page.locator('#roll').isEnabled(), true, 'Varsayılan zar seti atışa hazır olmalı');
-
-    await page.locator('#types button[data-s="6"]').click();
-    assert.match(await page.locator('#roll-label').textContent(), /1d20.*1d6/, 'd6 sete eklenmeli');
-    await page.locator('.step[data-target="mod"][data-delta="1"]').click();
-    assert.equal((await page.locator('#mod-val').textContent()).trim(), '+1', 'Bonus artırılmalı');
-
-    await page.locator('#roll').click();
-    await page.waitForFunction(() => /^-?\d+$/.test(document.getElementById('total').textContent.trim()), null, { timeout: 6000 });
-    await page.waitForFunction(() => document.getElementById('result').classList.contains('landed'), null, { timeout: 5000 });
-    const total = Number((await page.locator('#total').textContent()).trim());
-    assert.ok(Number.isFinite(total), 'Zar sonucu sayısal olmalı');
-
-    await page.locator('.tabs button[data-tab="tab-hist"]').click();
-    assert.equal(await page.locator('#history li').count(), 1, 'Atış geçmişe kaydedilmeli');
-
-    await page.reload({ waitUntil: 'networkidle' });
-    await page.locator('.tabs button[data-tab="tab-hist"]').click();
-    assert.equal(await page.locator('#history li').count(), 1, 'Atış geçmişi yenilemeden sonra korunmalı');
-
-    await page.locator('#clear-hist').click();
-    await page.locator('#clear-hist').click();
-    assert.equal(await page.locator('#history li').count(), 0, 'İki aşamalı geçmiş temizleme çalışmalı');
-
-    // Cenaze İşi aynı repoda ayrı bir tarayıcı akışı olarak sınanır.
-    await page.goto(base + '/cenaze/', { waitUntil: 'networkidle' });
-    assert.match(await page.title(), /Cenaze İşi/);
-    await page.locator('#start').click();
-    assert.ok(await page.locator('.char').count() > 0, 'Karakter seçimi açılmalı');
-    await page.locator('.char').first().click();
-    await page.waitForFunction(() => document.querySelectorAll('.choice').length > 0, null, { timeout: 5000 });
-    await page.locator('.choice').first().click();
-    await page.waitForSelector('#next', { timeout: 6000 });
-    assert.ok(await page.locator('.verdict').count() > 0, 'Seçim sonrası zar sonucu ve karar özeti görünmeli');
-
-    await page.reload({ waitUntil: 'networkidle' });
-    await page.locator('#cont').click();
-    await page.waitForSelector('#next', { timeout: 5000 });
-    assert.ok(await page.locator('.verdict').count() > 0, 'Kaydedilmiş sonuç devam et akışıyla geri yüklenmeli');
-
-    assert.deepEqual(errors, [], 'Tarayıcıda yakalanmamış JavaScript hatası olmamalı');
-    console.log('PASS ZAR//NET: zar seti, bonus, atış, geçmiş, kalıcı kayıt, Cenaze İşi ve devam et.');
-  } finally {
-    await context.close();
-    await browser.close();
-  }
-})().catch(error => { console.error(error); process.exit(1); });
+ const browser=await chromium.launch({headless:true});
+ const context=await browser.newContext({serviceWorkers:'block'});
+ const page=await context.newPage();const errors=[];
+ page.on('pageerror',e=>errors.push(e.message));
+ try {
+  const base=process.env.BASE_URL||'http://127.0.0.1:4173';
+  const response=await page.goto(base+'/',{waitUntil:'networkidle'});
+  assert.equal(response.status(),200);
+  assert.match(await page.title(),/ZAR\/\/NET 2\.0/);
+  await page.locator('[data-view="character"]').click();
+  await page.locator('#char-name').fill('Browser Runner');
+  await page.locator('[data-stat="REF"]').fill('7');
+  await page.locator('[data-stat="DEX"]').fill('5');
+  await page.locator('[data-stat="INT"]').fill('6');
+  await page.locator('[data-skill="Handgun"]').fill('3');
+  await page.locator('[data-skill="Athletics"]').fill('4');
+  await page.locator('#save-character').click();
+  await page.locator('[data-view="weapons"]').click();
+  await page.locator('#add-weapon').click();
+  await page.locator('#weapon-name').fill('Browser Pistol');
+  await page.locator('#weapon-dice').fill('2');
+  await page.locator('#weapon-cap').fill('10');
+  await page.locator('#weapon-loaded').fill('3');
+  await page.locator('#weapon-reserve').fill('12');
+  await page.locator('#save-weapon').click();
+  await page.locator('[data-view="dice"]').click();
+  await page.locator('[data-mode="skill"]').click();
+  await page.locator('#roll-stat').selectOption('INT');
+  await page.locator('#roll-skill').selectOption('Athletics');
+  await page.locator('#roll-button').click();
+  assert.ok(Number(await page.locator('#total').textContent())>=11);
+  await page.locator('[data-mode="attack"]').click();
+  await page.locator('#roll-skill').selectOption('Handgun');
+  await page.locator('#attack-weapon').selectOption('0|Browser Pistol');
+  await page.locator('#roll-button').click();
+  assert.ok(Number(await page.locator('#total').textContent())>=11);
+  await page.locator('[data-view="weapons"]').click();
+  await page.locator('.weapon small').filter({hasText:/MERMİ 2\/10/}).waitFor();
+  await page.locator('[data-view="dice"]').click();
+  await page.locator('[data-mode="initiative"]').click();
+  await page.locator('#roll-button').click();
+  assert.ok(Number(await page.locator('#total').textContent())>=8);
+  await page.locator('[data-mode="damage"]').click();
+  await page.locator('#roll-button').click();
+  assert.equal(await page.locator('#dice-results .die').count(),2);
+  assert.equal(await page.locator('#roll-notation').textContent(),'2d6');
+  await page.locator('[data-view="weapons"]').click();
+  await page.locator('#weapon-list [data-action="reload"]').click();
+  await page.locator('.weapon small').filter({hasText:/MERMİ 10\/10/}).waitFor();
+  await page.reload({waitUntil:'networkidle'});
+  await page.locator('[data-view="character"]').click();
+  assert.equal(await page.locator('#profile-name').textContent(),'Browser Runner');
+  await page.locator('[data-view="weapons"]').click();
+  assert.match(await page.locator('#weapon-list').textContent(),/Browser Pistol/);
+  assert.deepEqual(errors,[]);
+  await page.screenshot({path:'artifacts/zar-net-2-mobile.png',fullPage:true});
+  console.log('PASS ZAR//NET 2.0: character, skill, attack, initiative, damage, ammo, reload, persistence.');
+ } finally {await context.close();await browser.close();}
+})().catch(e=>{console.error(e);process.exit(1);});

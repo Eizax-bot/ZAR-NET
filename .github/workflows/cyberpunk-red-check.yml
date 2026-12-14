@@ -1,7 +1,7 @@
 name: Cyberpunk RED prototype checks
 on:
   push:
-    branches: [dev/constant-city]
+    branches: [dev/constant-city, feat/zar-net-2-root-red]
     paths:
       - 'cyberpunk-red/**'
       - '.github/workflows/cyberpunk-red-check.yml'

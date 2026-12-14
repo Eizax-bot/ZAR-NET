@@ -1,21 +1,23 @@
-name: Publish Constant City RED preview
+name: Publish ZAR//NET 2.0
 on:
   push:
-    branches: [dev/constant-city]
+    branches: [feat/zar-net-2-root-red, main]
     paths:
+      - 'index.html'
+      - 'app.js'
+      - 'style.css'
+      - 'manifest.webmanifest'
+      - 'sw.js'
       - 'cyberpunk-red/**'
       - '.github/workflows/pages-preview.yml'
   workflow_dispatch:
-
 permissions:
   contents: read
   pages: write
   id-token: write
-
 concurrency:
-  group: pages-preview
+  group: pages
   cancel-in-progress: true
-
 jobs:
   deploy:
     environment:
@@ -23,14 +25,11 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout preview branch
-        uses: actions/checkout@v4
-      - name: Configure GitHub Pages
-        uses: actions/configure-pages@v5
-      - name: Upload Constant City RED site
-        uses: actions/upload-pages-artifact@v3
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
         with:
-          path: ./cyberpunk-red
-      - name: Deploy preview
+          path: .
+      - name: Deploy ZAR//NET 2.0
         id: deployment
         uses: actions/deploy-pages@v4
