@@ -1,7 +1,7 @@
 name: Browser smoke tests
 on:
   push:
-    branches: [dev/constant-city, feat/akbaba-character-profile]
+    branches: [dev/constant-city, claude/dazzling-mendel-o5yp4w]
   workflow_dispatch:
 permissions:
   contents: read

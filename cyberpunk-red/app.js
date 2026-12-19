@@ -18,7 +18,12 @@ const SKILL_STATS={
 const skillOptionsForStat=stat=>SKILL_NAMES.filter(name=>SKILL_STATS[name]===stat).sort((a,b)=>a.localeCompare(b));
 const RANGED=['Archery','Autofire','Handgun','Heavy Weapons','Shoulder Arms'];
 const MELEE=['Melee Weapon','Brawling','Martial Arts'];
-const blank=()=>({character:{name:'',stats:Object.fromEntries(STATS.map(s=>[s,0])),skills:{}},savedCharacter:null,weapons:[],bonus:0,history:[]});
+// Hazır karakter profilleri. Yeni profil bu listeye bir satır; Karakter sekmesindeki düğmesi kendiliğinden çıkar.
+const PROFILES=[
+ {id:'akbaba',name:'Akbaba',stats:{"INT":6,"REF":6,"DEX":7,"TECH":7,"COOL":5,"WILL":3,"LUCK":7,"MOVE":7,"BODY":7,"EMP":5},skills:{"Persuasion":2,"Athletics":2,"Brawling":6,"Evasion":6,"Melee Weapon":6,"Stealth":2,"Conversation":2,"Human Perception":2,"Education":2,"Language":6,"Local Expert":2,"Perception":2,"Science":2,"Shoulder Arms":6,"Basic Tech":6,"Cybertech":6,"Electronics/Security Tech":6,"First Aid":2,"Paramedic":4,"Weaponstech":6,"Concentration":2},weapons:[{name:'Shotgun',type:'Shotgun',dice:5,capacity:7,loaded:7,reserve:0},{name:'Rifle',type:'Rifle',dice:5,capacity:65,loaded:65,reserve:0},{name:'Knife',type:'Melee',dice:1,capacity:0,loaded:0,reserve:0}]},
+ {id:'aldaci',name:'Aldacı',stats:{"INT":6,"REF":7,"DEX":7,"TECH":5,"COOL":7,"WILL":7,"LUCK":6,"MOVE":5,"BODY":7,"EMP":6},skills:{"Concentration":2,"Perception":6,"Athletics":6,"Resist Torture/Drugs":6,"Stealth":4,"Education":2,"Language":2,"Local Expert":2,"Brawling":6,"Evasion":6,"Autofire":6,"Handgun":6,"Shoulder Arms":6,"Conversation":2,"Human Perception":2,"Interrogation":6,"Persuasion":2,"Wardrobe & Style":2,"First Aid":2,"Paramedic":3},weapons:[{name:'Assault Rifle',type:'Rifle',dice:5,capacity:25,loaded:25,reserve:50},{name:'Heavy SMG',type:'Heavy SMG',dice:3,capacity:40,loaded:40,reserve:40}]}
+];
+const blank=()=>({character:{name:'',stats:Object.fromEntries(STATS.map(s=>[s,0])),skills:{}},savedCharacter:null,activeProfile:null,weapons:[],bonus:0,history:[]});
 function number(v,min=0,max=99){const n=Number(v);return Number.isFinite(n)?Math.max(min,Math.min(max,Math.trunc(n))):min;}
 function normalize(raw){
  const d=blank();if(!raw||typeof raw!=='object'||Array.isArray(raw))return d;
@@ -26,6 +31,8 @@ function normalize(raw){
  d.character.name=typeof c.name==='string'?c.name.slice(0,60):'';
  const saved=raw.savedCharacter&&typeof raw.savedCharacter==='object'?raw.savedCharacter:null;
  if(saved){d.savedCharacter={name:typeof saved.name==='string'?saved.name.slice(0,60):'',stats:Object.fromEntries(STATS.map(s=>[s,number(saved.stats?.[s])])),skills:{},weapons:Array.isArray(saved.weapons)?saved.weapons:[]};if(saved.skills&&typeof saved.skills==='object')for(const [k,v] of Object.entries(saved.skills))d.savedCharacter.skills[k.slice(0,60)]=number(v);}
+ // Eski kayıtlarda activeProfile yok; o sürümde yedek yalnızca Akbaba yüklenince oluşuyordu.
+ if(d.savedCharacter)d.activeProfile=PROFILES.some(p=>p.id===raw.activeProfile)?raw.activeProfile:'akbaba';
  for(const s of STATS)d.character.stats[s]=number(c.stats?.[s]);
  if(c.skills&&typeof c.skills==='object'&&!Array.isArray(c.skills))for(const [k,v] of Object.entries(c.skills)){if(k.trim())d.character.skills[k.slice(0,60)]=number(v);}
  if(Array.isArray(raw.weapons))d.weapons=raw.weapons.slice(0,50).filter(w=>w&&typeof w==='object'&&typeof w.name==='string').map(w=>{const capacity=number(w.capacity,0,999);return{name:w.name.slice(0,60),type:typeof w.type==='string'?w.type.slice(0,40):'',dice:number(w.dice,1,20),capacity,loaded:Math.min(capacity,number(w.loaded,0,999)),reserve:number(w.reserve,0,9999),ammoOnly:w.ammoOnly===true};});
@@ -57,6 +64,9 @@ function renderCharacter(){
  $('profile-name').textContent=state.character.name||'AYARLANMADI';$('char-name').value=state.character.name||'';
  $('stat-fields').innerHTML=STATS.map(s=>'<label>'+s+'<input type="number" min="0" max="99" step="1" data-stat="'+s+'" value="'+number(state.character.stats?.[s])+'"></label>').join('');
  $('skill-fields').innerHTML=skillOptions().map(s=>'<label>'+safe(s)+'<input type="number" min="0" max="99" step="1" data-skill="'+safe(s)+'" value="'+number(state.character.skills?.[s])+'"></label>').join('');
+}
+function renderProfiles(){
+ $('profile-buttons').innerHTML=PROFILES.map(p=>'<button id="'+p.id+'-profile" class="quiet" data-profile="'+p.id+'">'+(state.activeProfile===p.id?'ÖNCEKİ KARAKTERE DÖN':safe(p.name.toLocaleUpperCase('tr'))+' PROFİLİNİ YÜKLE')+'</button>').join('');
 }
 function renderWeapons(){
  $('weapon-list').innerHTML=state.weapons.length?state.weapons.map((w,i)=>'<article class="weapon"><div><b>'+safe(w.name)+'</b><small>'+safe(w.type||'SİLAH')+(w.ammoOnly?' · MÜHİMMAT':' · '+w.dice+'d6')+'</small><small>'+(w.ammoOnly?'YEDEK MÜHİMMAT '+w.reserve:'MERMİ '+w.loaded+'/'+w.capacity+' · YEDEK '+w.reserve)+'</small></div><div class="weapon-actions">'+(w.ammoOnly?'<button data-action="edit" data-index="'+i+'">DÜZENLE</button><button data-action="delete" data-index="'+i+'">×</button>':'<button data-action="damage" data-index="'+i+'">HASAR AT</button><button data-action="fire" data-index="'+i+'">MERMİ HARCA −1</button><button data-action="reload" data-index="'+i+'">DOLDUR</button><button data-action="edit" data-index="'+i+'">DÜZENLE</button><button data-action="delete" data-index="'+i+'">×</button>')+'</div></article>').join(''):'<p class="muted">Henüz silah eklenmedi.</p>';
@@ -106,19 +116,21 @@ $('roll-button').addEventListener('click',roll);
 document.querySelectorAll('.nav').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.nav').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.view').forEach(x=>x.classList.toggle('active',x.id===b.dataset.view+'-view'));}));
 $('profile-open').addEventListener('click',()=>document.querySelector('[data-view="character"]').click());
 $('save-character').addEventListener('click',()=>{state.character.name=$('char-name').value.trim().slice(0,60);document.querySelectorAll('[data-stat]').forEach(i=>state.character.stats[i.dataset.stat]=number(i.value));document.querySelectorAll('[data-skill]').forEach(i=>state.character.skills[i.dataset.skill]=number(i.value));save();renderAll();});
-const AKBABA_WEAPONS=[{name:'Shotgun',type:'Shotgun',dice:5,capacity:7,loaded:7,reserve:0},{name:'Rifle',type:'Rifle',dice:5,capacity:65,loaded:65,reserve:0},{name:'Knife',type:'Melee',dice:1,capacity:0,loaded:0,reserve:0}];
-const AKBABA_PROFILE={"name":"Akbaba","stats":{"INT":6,"REF":6,"DEX":7,"TECH":7,"COOL":5,"WILL":3,"LUCK":7,"MOVE":7,"BODY":7,"EMP":5},"skills":{"Persuasion":2,"Athletics":2,"Brawling":6,"Evasion":6,"Melee Weapon":6,"Stealth":2,"Conversation":2,"Human Perception":2,"Education":2,"Language":6,"Local Expert":2,"Perception":2,"Science":2,"Shoulder Arms":6,"Basic Tech":6,"Cybertech":6,"Electronics/Security Tech":6,"First Aid":2,"Paramedic":4,"Weaponstech":6,"Concentration":2}};
-$('akbaba-profile').addEventListener('click',()=>{
- if(state.character.name==='Akbaba'&&state.savedCharacter){
-  state.character={name:state.savedCharacter.name,stats:{...state.savedCharacter.stats},skills:{...state.savedCharacter.skills}};state.weapons=Array.isArray(state.savedCharacter.weapons)?state.savedCharacter.weapons:[];state.savedCharacter=null;
+// Kullanıcının kendi karakteri yalnızca hiçbir profil açık değilken yedeklenir; profilden profile geçmek yedeğe dokunmaz.
+function loadProfile(id){
+ const p=PROFILES.find(x=>x.id===id);if(!p)return;
+ if(state.activeProfile===id){
+  const s=state.savedCharacter||blank().character;
+  state.character={name:s.name,stats:{...s.stats},skills:{...s.skills}};state.weapons=(s.weapons||[]).map(w=>({...w}));state.savedCharacter=null;state.activeProfile=null;
   $('profile-note').textContent='Önceki karakterin geri yüklendi.';
  }else{
-  state.savedCharacter={name:state.character.name,stats:{...state.character.stats},skills:{...state.character.skills},weapons:state.weapons.map(w=>({...w}))};
-  state.character={name:AKBABA_PROFILE.name,stats:{...AKBABA_PROFILE.stats},skills:{...AKBABA_PROFILE.skills}};state.weapons=AKBABA_WEAPONS.map(w=>({...w}));
-  $('profile-note').textContent='Akbaba yüklendi. Önceki karakterin yedekte.';
+  if(!state.activeProfile)state.savedCharacter={name:state.character.name,stats:{...state.character.stats},skills:{...state.character.skills},weapons:state.weapons.map(w=>({...w}))};
+  state.character={name:p.name,stats:{...p.stats},skills:{...p.skills}};state.weapons=p.weapons.map(w=>({...w}));state.activeProfile=id;
+  $('profile-note').textContent=p.name+' yüklendi. Önceki karakterin yedekte.';
  }
- save();renderAll();$('akbaba-profile').textContent=state.character.name==='Akbaba'?'ÖNCEKİ KARAKTERE DÖN':'AKBABA PROFİLİNİ YÜKLE';
-});
+ save();renderAll();
+}
+$('profile-buttons').addEventListener('click',e=>{const b=e.target.closest('[data-profile]');if(b)loadProfile(b.dataset.profile);});
 
 function openEditor(i=-1){editingWeapon=i;const w=i>=0?state.weapons[i]:{name:'',dice:1,capacity:10,loaded:10,reserve:20,type:''};$('weapon-editor').classList.remove('hidden');$('weapon-name').value=w.name;$('weapon-dice').value=w.dice;$('weapon-cap').value=w.capacity;$('weapon-loaded').value=w.loaded;$('weapon-reserve').value=w.reserve;$('weapon-type').value=w.type||'';}
 $('add-weapon').addEventListener('click',()=>openEditor());
@@ -127,7 +139,6 @@ $('save-weapon').addEventListener('click',()=>{const capacity=number($('weapon-c
 $('weapon-list').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=Number(b.dataset.index),w=state.weapons[i];if(!w)return;switch(b.dataset.action){case'fire':if(w.loaded>0){w.loaded--;save();renderWeapons();}else alert('Şarjör boş.');break;case'damage':setMode('damage');document.querySelector('[data-view="dice"]').click();$('roll-weapon').value=String(i);break;case'reload':{const n=Math.min(w.capacity-w.loaded,w.reserve);w.loaded+=n;w.reserve-=n;save();renderWeapons();break;}case'edit':openEditor(i);break;case'delete':if(confirm(w.name+' silinsin mi?')){state.weapons.splice(i,1);save();renderWeapons();renderFields();}break;}});
 $('clear-history').addEventListener('click',()=>{state.history=[];save();renderHistory();});
 $('reset-app').addEventListener('click',()=>{if(confirm('Bu modülün karakter, silah ve zar geçmişi verileri silinsin mi?')){localStorage.removeItem(STORAGE_KEY);state=blank();renderAll();}});
-function renderAll(){renderCharacter();renderWeapons();renderFields();renderHistory();}
+function renderAll(){renderCharacter();renderProfiles();renderWeapons();renderFields();renderHistory();}
 renderAll();
-$('akbaba-profile').textContent=state.character.name==='Akbaba'&&state.savedCharacter?'ÖNCEKİ KARAKTERE DÖN':'AKBABA PROFİLİNİ YÜKLE';
 if('serviceWorker'in navigator&&location.protocol!=='file:'){addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));}
