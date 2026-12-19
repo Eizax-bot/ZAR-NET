@@ -150,7 +150,8 @@ test('Akbaba preset includes shotgun, rifle and knife and restores prior weapons
 const ALDACI_STATS={INT:6,REF:7,DEX:7,TECH:5,COOL:7,WILL:7,LUCK:6,MOVE:5,BODY:7,EMP:6};
 const ALDACI_SKILLS={'Concentration':2,'Perception':6,'Athletics':6,'Resist Torture/Drugs':6,'Stealth':4,'Education':2,'Language':2,'Local Expert':2,'Brawling':6,'Evasion':6,'Autofire':6,'Handgun':6,'Shoulder Arms':6,'Conversation':2,'Human Perception':2,'Interrogation':6,'Persuasion':2,'Wardrobe & Style':2,'First Aid':2,'Paramedic':3};
 const statValue=($,s)=>$('stat-fields').querySelector('[data-stat="'+s+'"]').value;
-const skillValue=($,s)=>$('skill-fields').querySelector('[data-skill="'+s+'"]').value;
+// Seçici yerine dataset ile aranır: bazı jsdom sürümleri "Wardrobe & Style" gibi & içeren değerleri seçiciyle bulamıyor.
+const skillValue=($,s)=>[...$('skill-fields').querySelectorAll('[data-skill]')].find(i=>i.dataset.skill===s).value;
 
 test('Aldacı preset loads its stats, skills and weapons and restores the previous character',()=>{
  const x=boot(),{dom,$}=x,doc=dom.window.document;
